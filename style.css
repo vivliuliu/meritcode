@@ -1,0 +1,103 @@
+/* ── General layout ── */
+body {
+  background-color: #f4f4f4;
+}
+
+.jspsych-content {
+  max-width: 800px;
+}
+
+/* ── Coin display ── */
+.coin-display {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+  margin: 30px auto;
+}
+
+.character-box {
+  text-align: center;
+  background: #fff;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  padding: 24px 36px;
+  min-width: 160px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.character-box .char-name {
+  font-size: 1.3em;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.character-box .coin-icon {
+  font-size: 2.2em;
+  margin-bottom: 6px;
+}
+
+.character-box .coin-label {
+  font-size: 0.95em;
+  color: #777;
+}
+
+/* ── Comp check inputs ── */
+.coin-check-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin: 24px auto;
+}
+
+.coin-input-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.05em;
+}
+
+.coin-input-group label {
+  min-width: 160px;
+  font-weight: 600;
+  color: #444;
+}
+
+.coin-input-group input[type="number"] {
+  width: 80px;
+  padding: 8px 10px;
+  font-size: 1em;
+  border: 2px solid #bbb;
+  border-radius: 6px;
+  text-align: center;
+}
+
+/* ── Error / feedback ── */
+.feedback-msg {
+  color: #c0392b;
+  font-weight: bold;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.correct-msg {
+  color: #27ae60;
+  font-weight: bold;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* ── Instruction text ── */
+.instruction-text {
+  font-size: 1.1em;
+  line-height: 1.7;
+  text-align: center;
+  margin-bottom: 20px;
+  color: #222;
+}
+
+/* ── jspsych survey override ── */
+.jspsych-survey-multi-choice-question {
+  font-size: 1.05em;
+}
