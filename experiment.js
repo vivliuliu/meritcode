@@ -51,8 +51,14 @@ const COINS_LOW = 5;
 // ── Video path builder ───────────────────────────────────────
 function vid(name) { return `videos/${name}_${condition}.mp4`; }
 function dvVid(name) { return `videos/${name}_${condition}.mp4`; }
-function solVid(name) { return `videos/sol_${name}.mp4`; }
-function solidifVid(name) { return `videos/soldif_${name}.mp4`; }
+function solVid(name) {
+  const cleanName = name.startsWith('sol_') ? name.slice(4) : name;
+  return `videos/sol_${cleanName}.mp4`;
+}
+function solidifVid(name) {
+  const cleanName = name.startsWith('soldif_') ? name.slice(7) : name;
+  return `videos/soldif_${cleanName}.mp4`;
+}
 
 const VIDEOS = {
   intro: vid('country1'),
@@ -90,6 +96,7 @@ function makeVideoQuestionTrial({
   isRetry = false,
   coinMode = false,
   showQuestionAfterVideo = true,
+  showAnswersImmediately = false,
   correctFn = null,
 }) {
   // Unique ID so multiple video trials on the same page don't clash
@@ -142,7 +149,7 @@ function makeVideoQuestionTrial({
 
           <div class="question-text${showQuestionAfterVideo ? ' hidden-question' : ''}" id="question-${uid}">${question}</div>
 
-          <div id="answers-${uid}" class="answer-area hidden-answers">
+          <div id="answers-${uid}" class="answer-area${showAnswersImmediately ? '' : ' hidden-answers'}">
             ${answerHTML}
           </div>
 
@@ -200,7 +207,7 @@ function makeVideoQuestionTrial({
       if (v) {
         v.addEventListener('ended', () => {
           if (questionEl) questionEl.classList.remove('hidden-question');
-          revealAnswers();
+          if (!showAnswersImmediately) revealAnswers();
         });
       }
 
@@ -663,27 +670,27 @@ const randomized_dv_blocks = jsPsych.randomization.shuffle([
 // ============================================================
 const SOLUTIONS = [
   {
-    key: 'work_ethic',
+    key: 'work',
     goodbad: `Someone said maybe ${CHAR_LOW} should work harder. What do you think about this idea?`,
     easyhard: `How hard do you think it is for ${CHAR_LOW} to work harder?`,
   },
   {
-    key: 'change_need',
+    key: 'need',
     goodbad: `Someone said maybe ${CHAR_LOW} should just not buy what she wants. What do you think?`,
     easyhard: `How hard do you think it is for ${CHAR_LOW} to just not buy what she wants?`,
   },
   {
-    key: 'equality',
+    key: 'equal',
     goodbad: `Someone said maybe everyone should just be paid the same amount of coins. What do you think?`,
     easyhard: `How hard do you think it is for everyone to be paid the same amount of coins?`,
   },
   {
-    key: 'high_status_help',
+    key: 'high',
     goodbad: `Someone said maybe ${CHAR_LOW} should ask people who have lots of coins for help. What do you think?`,
     easyhard: `How hard do you think it is for ${CHAR_LOW} to ask people with lots of coins for help?`,
   },
   {
-    key: 'collective_action',
+    key: 'low',
     goodbad: `Someone said maybe ${CHAR_LOW} should get together with others who also want more coins. What do you think?`,
     easyhard: `How hard do you think it is for ${CHAR_LOW} to get together with others who want more coins?`,
   },
@@ -692,19 +699,19 @@ const SOLUTIONS = [
 if (condition === 'society') {
   SOLUTIONS.push(
     {
-      key: 'change_skill',
-      goodbad: `Someone said maybe ${CHAR_LOW} should change skills. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to change skills?`,
+      key: 'skill',
+      goodbad: `Someone said maybe ${CHAR_LOW} should learn to play baseball. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to learn baseball?`,
     },
     {
-      key: 'change_move',
-      goodbad: `Someone said maybe ${CHAR_LOW} should move to a new place. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to move?`,
+      key: 'move',
+      goodbad: `Someone said maybe ${CHAR_LOW} should move to Zazz, where they care about basketball. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to move to Zazz?`,
     },
     {
-      key: 'change_society',
-      goodbad: `Someone said maybe society should change rules. What do you think?`,
-      easyhard: `How hard is it for society to change rules?`,
+      key: 'society',
+      goodbad: `Someone said maybe ${CHAR_LOW} should make people living in Gorp care about basketball. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to make people in Gorp care about basketball?`,
     }
   );
 }
@@ -712,21 +719,44 @@ if (condition === 'society') {
 const GOODBAD_OPTIONS = ['Very bad', 'Sort of bad', 'Ok', 'Sort of good', 'Very good'];
 const EASYHARD_OPTIONS = ['Very hard', 'Sort of hard', 'Ok', 'Sort of easy', 'Very easy'];
 
-// 12. Free response
-const dv_solutions_free = {
-  type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(VIDEOS.solution, 'sol-free',
-    `<strong>${CHAR_LOW}</strong> really wants to buy something big. She has been trying
-     to save up, but earning only <strong>${COINS_LOW} coins</strong> a week is just not enough!
-     What do you think — how can ${CHAR_LOW} get more coins? You can give as many ideas as you want!`),
-  questions: [{
-    prompt: '', name: 'solutions_free',
-    placeholder: 'Type your ideas here…', rows: 6, required: true,
-  }],
-  data: { phase: 'dv_solutions_free' },
+// 12. Solution introduction video
+const sol_intro = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-sol-intro" width="960" playsinline autoplay>
+          <source src="videos/sol_intro.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>Press Continue to let us know if these are good or bad ideas!</div>
+    </div>`,
+  choices: ['Continue'],
+  data: { phase: 'sol_intro' },
+  on_load: function () {
+    const v = document.getElementById('video-sol-intro');
+    if (!v) return;
+
+    v.muted = false;
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        v.muted = true;
+        v.controls = true;
+      });
+    }
+
+    const unmuteOnce = () => {
+      v.muted = false;
+      document.removeEventListener('click', unmuteOnce);
+    };
+    document.addEventListener('click', unmuteOnce, { once: true });
+  },
 };
 
-// 13. Good/Bad — one trial per solution
+// 13. Free response (removed)
+
+// 14. Good/Bad — one trial per solution
 const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
     videoSrc: solVid(s.key),
@@ -734,11 +764,47 @@ const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
     choices: GOODBAD_OPTIONS,
     phaseName: `dv_goodbad_${s.key}`,
     showQuestionAfterVideo: false,
+    showAnswersImmediately: true,
     onFinish: (data) => { data[`goodbad_${s.key}`] = GOODBAD_OPTIONS[data.selected_index] ?? null; },
   })
 );
 
 // 14. Easy/Hard — one trial per solution
+const soldif_intro = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-soldif" width="960" playsinline autoplay>
+          <source src="videos/soldif.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="question-text">Click Continue to tell us if these are easy or hard to do!</div>
+    </div>`,
+  choices: ['Continue'],
+  data: { phase: 'soldif_intro' },
+  on_load: function () {
+    const v = document.getElementById('video-soldif');
+    if (!v) return;
+
+    v.muted = false;
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        v.muted = true;
+        v.controls = true;
+      });
+    }
+
+    const unmuteOnce = () => {
+      v.muted = false;
+      document.removeEventListener('click', unmuteOnce);
+    };
+    document.addEventListener('click', unmuteOnce, { once: true });
+  },
+};
+
 const dv_solutions_easyhard_trials = SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
     videoSrc: solidifVid(s.key),
@@ -746,10 +812,125 @@ const dv_solutions_easyhard_trials = SOLUTIONS.map(s =>
     choices: EASYHARD_OPTIONS,
     phaseName: `dv_easyhard_${s.key}`,
     showQuestionAfterVideo: false,
+    showAnswersImmediately: true,
     onFinish: (data) => { data[`easyhard_${s.key}`] = EASYHARD_OPTIONS[data.selected_index] ?? null; },
   })
 );
 
+// ============================================================
+// Inequality section (everyone, post-solutions)
+// ============================================================
+
+const EQ_COUNT_OPTIONS = ['None', 'A few', 'Some', 'A lot'];
+const EQGEN_OPTIONS = ['Not true at all', 'A little true', 'Kind of true', 'Very true'];
+
+const eq_intro = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-eq-intro" width="960" playsinline autoplay>
+          <source src="videos/eq_intro.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="question-text">Click Continue when ready.</div>
+    </div>`,
+  choices: ['Continue'],
+  data: { phase: 'eq_intro' },
+  on_load: function () {
+    const v = document.getElementById('video-eq-intro');
+    if (!v) return;
+    v.muted = false;
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        v.muted = true;
+        v.controls = true;
+      });
+    }
+    const unmuteOnce = () => {
+      v.muted = false;
+      document.removeEventListener('click', unmuteOnce);
+    };
+    document.addEventListener('click', unmuteOnce, { once: true });
+  },
+};
+
+const eq_rich = makeVideoQuestionTrial({
+  videoSrc: 'videos/eq_rich.mp4',
+  question: 'How many rich people are in your town?',
+  choices: EQ_COUNT_OPTIONS,
+  phaseName: 'eq_rich',
+  showQuestionAfterVideo: false,
+  showAnswersImmediately: true,
+});
+
+const eq_poor = makeVideoQuestionTrial({
+  videoSrc: 'videos/eq_poor.mp4',
+  question: 'How many poor people are in your town?',
+  choices: EQ_COUNT_OPTIONS,
+  phaseName: 'eq_poor',
+  showQuestionAfterVideo: false,
+  showAnswersImmediately: true,
+});
+
+const eq_everyday_videos = ['eq_toy1', 'eq_toy2', 'eq_clothes1', 'eq_clothes2', 'eq_house1', 'eq_house2', 'eq_vacay1', 'eq_vacay2'];
+const eq_everyday_random_trials = jsPsych.randomization.shuffle(eq_everyday_videos.map((key) =>
+  makeVideoQuestionTrial({
+    videoSrc: `videos/${key}.mp4`,
+    question: 'How many kids like this are in your town?',
+    choices: EQ_COUNT_OPTIONS,
+    phaseName: `eq_everyday_${key}`,
+    showQuestionAfterVideo: false,
+    showAnswersImmediately: true,
+  })
+));
+
+const eqgen_intro = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-eqgen-intro" width="960" playsinline autoplay>
+          <source src="videos/eqgen_intro.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="question-text">Click Continue when ready.</div>
+    </div>`,
+  choices: ['Continue'],
+  data: { phase: 'eqgen_intro' },
+  on_load: function () {
+    const v = document.getElementById('video-eqgen-intro');
+    if (!v) return;
+    v.muted = false;
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        v.muted = true;
+        v.controls = true;
+      });
+    }
+    const unmuteOnce = () => {
+      v.muted = false;
+      document.removeEventListener('click', unmuteOnce);
+    };
+    document.addEventListener('click', unmuteOnce, { once: true });
+  },
+};
+
+const eqgen_video_keys = ['eqgen_1', 'eqgen_2', 'eqgen_3', 'eqgen_4'];
+const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((key) =>
+  makeVideoQuestionTrial({
+    videoSrc: `videos/${key}.mp4`,
+    question: 'How true is this?',
+    choices: EQGEN_OPTIONS,
+    phaseName: `eqgen_${key}`,
+    showQuestionAfterVideo: false,
+    showAnswersImmediately: true,
+  })
+));
 
 // ============================================================
 // 15.  END SCREEN
@@ -791,9 +972,18 @@ const timeline = [
   ...randomized_dv_blocks,
 
   // ── Solutions (always last) ──────────────────────────────
-  dv_solutions_free,
+  sol_intro,
   ...dv_solutions_goodbad_trials,
+  soldif_intro,
   ...dv_solutions_easyhard_trials,
+
+  // ── Inequality block (everybody)
+  eq_intro,
+  eq_rich,
+  eq_poor,
+  ...eq_everyday_random_trials,
+  eqgen_intro,
+  ...eqgen_random_trials,
 
   end_screen,
 ];
