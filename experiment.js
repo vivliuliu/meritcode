@@ -50,9 +50,12 @@ const COINS_LOW = 5;
 
 // ── Video path builder ───────────────────────────────────────
 function vid(name) { return `videos/${name}_${condition}.mp4`; }
+function dvVid(name) { return `videos/${name}_${condition}.mp4`; }
+function solVid(name) { return `videos/sol_${name}.mp4`; }
+function solidifVid(name) { return `videos/soldif_${name}.mp4`; }
 
 const VIDEOS = {
-  intro: vid('intro'),
+  intro: vid('country1'),
   chara1: vid('chara1'),
   chara2: vid('chara2'),
   charaboth: vid('charaboth'),
@@ -87,6 +90,7 @@ function makeVideoQuestionTrial({
   isRetry = false,
   coinMode = false,
   showQuestionAfterVideo = true,
+  correctFn = null,
 }) {
   // Unique ID so multiple video trials on the same page don't clash
   const uid = 'vq_' + Math.random().toString(36).slice(2, 8);
@@ -99,7 +103,7 @@ function makeVideoQuestionTrial({
     stimulus: function () {
       const retryBanner = isRetry
         ? `<div class="retry-banner">
-             ❌ That's not quite right — please watch the video again and try!
+             ❌ That's not quite right — let's watch the video again and try again!
            </div>`
         : '';
 
@@ -114,14 +118,14 @@ function makeVideoQuestionTrial({
           <p class="answer-label">Click the number of coins:</p>
           <div class="coin-btn-row">${coinBtns}</div>
           <div id="coin-display-${uid}" class="coin-selected-display"></div>
-          <button class="submit-answer-btn" id="submit-${uid}" disabled>Submit</button>`;
+          <button class="submit-answer-btn" id="submit-${uid}" disabled>Next</button>`;
       } else {
         const choiceBtns = choices.map((c, i) =>
           `<button class="choice-btn" data-index="${i}">${c}</button>`
         ).join('');
         answerHTML = `
           <div class="choice-btn-row">${choiceBtns}</div>
-          <button class="submit-answer-btn" id="submit-${uid}" disabled>Submit</button>`;
+          <button class="submit-answer-btn" id="submit-${uid}" disabled>Next</button>`;
       }
 
       return `
@@ -129,7 +133,7 @@ function makeVideoQuestionTrial({
         <div class="video-question-wrap">
 
           <div class="video-container">
-            <video id="vid-${uid}" width="640" playsinline autoplay muted>
+            <video id="vid-${uid}" width="960" playsinline autoplay muted>
               <source src="${videoSrc}" type="video/mp4">
               Your browser does not support video playback.
             </video>
@@ -159,33 +163,36 @@ function makeVideoQuestionTrial({
         area.classList.remove('hidden-answers');
         const btns = area.querySelectorAll('.choice-btn, .coin-btn');
         btns.forEach((btn) => {
-          btn.style.opacity = '0';
-          btn.style.transform = 'translateY(12px)';
+          btn.style.transition = 'opacity 0.35s ease, transform 0.35s ease, background 0.2s, color 0.2s';
+          btn.style.opacity = '1';
+          btn.style.transform = 'translateY(0)';
         });
-        setTimeout(() => {
-          btns.forEach((btn) => {
-            btn.style.transition = 'opacity 0.35s ease, transform 0.35s ease, background 0.2s, color 0.2s';
-            btn.style.opacity = '1';
-            btn.style.transform = 'translateY(0)';
-          });
-        }, 10);
       };
 
       const playAll = () => {
         if (!v) return;
-        v.muted = true;
         v.autoplay = true;
         v.playsInline = true;
-        v.play().catch(() => {
+        v.muted = false;
+
+        const fallbackMutedPlay = () => {
+          v.muted = true;
           v.controls = true;
           const noticeId = `play-fallback-${uid}`;
           if (!document.getElementById(noticeId) && v.parentElement) {
             const notice = document.createElement('div');
             notice.id = noticeId;
             notice.className = 'play-fallback';
-            notice.textContent = 'Autoplay is blocked in your browser. Please click the play button on the video.';
+            notice.textContent = 'Autoplay with sound is blocked in your browser. Video is muted with controls enabled.';
             v.parentElement.appendChild(notice);
           }
+          v.play().catch(() => {
+            // no-op: user can interact with controls to play.
+          });
+        };
+
+        v.play().catch(() => {
+          fallbackMutedPlay();
         });
       };
 
@@ -247,6 +254,15 @@ function makeVideoQuestionTrial({
       }, 4500);
 
       playAll();
+
+      // Unmute after first user gesture so browser autoplay policy is satisfied.
+      if (v) {
+        const unmute = () => {
+          v.muted = false;
+          document.removeEventListener('click', unmute);
+        };
+        document.addEventListener('click', unmute, { once: true });
+      }
     },
 
     on_finish: function (data) {
@@ -295,11 +311,41 @@ const welcome = {
   data: { phase: 'welcome' },
 };
 
+const general_intro = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-genintro" width="960" playsinline autoplay muted>
+          <source src="videos/genintro.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="question-text">Click "Continue" when you are ready!</div>
+    </div>`,
+  choices: ['Continue'],
+  data: { phase: 'genintro' },
+  on_load: function () {
+    const v = document.getElementById('video-genintro');
+    if (v) {
+      v.muted = true;
+      v.play().catch(() => {
+        v.controls = true;
+      });
+      const unmute = () => {
+        v.muted = false;
+        document.removeEventListener('click', unmute);
+      };
+      document.addEventListener('click', unmute, { once: true });
+    }
+  },
+};
+
 
 // ============================================================
 // 3.  INTRO → Comp check: What do people in Zazz care about?
 // ============================================================
-const ZAZZ_OPTIONS = ['Basketball', 'Soccer', 'Something Else'];
+const ZAZZ_OPTIONS = ['Basketball', 'Baseball', 'Something Else'];
 
 const zazz_check_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
@@ -308,9 +354,26 @@ const zazz_check_loop = makeRetryLoop(
     choices: ZAZZ_OPTIONS,
     phaseName: 'comp_zazz',
     isRetry,
+    correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === 'Basketball',
     onFinish: (data) => {
       data.response_zazz = ZAZZ_OPTIONS[data.selected_index] ?? null;
       data.correct = data.response_zazz === 'Basketball';
+    },
+  }),
+  (data) => data.correct === true
+);
+
+const zazz_check_loop2 = makeRetryLoop(
+  (isRetry) => makeVideoQuestionTrial({
+    videoSrc: dvVid('country2'),
+    question: `What do people living in <strong>Gorp</strong> care about?`,
+    choices: ZAZZ_OPTIONS,
+    phaseName: 'comp_zazz_country2',
+    isRetry,
+    correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === 'Baseball',
+    onFinish: (data) => {
+      data.response_zazz_country2 = ZAZZ_OPTIONS[data.selected_index] ?? null;
+      data.correct = data.response_zazz_country2 === 'Baseball';
     },
   }),
   (data) => data.correct === true
@@ -327,6 +390,7 @@ const jane_coins_loop = makeRetryLoop(
     phaseName: 'comp_coins_jane',
     isRetry,
     coinMode: true,
+    correctFn: ({ selectedCoin }) => selectedCoin === COINS_HIGH,
     onFinish: (data) => {
       data.response_coins_jane = data.selected_coin;
       data.correct = data.selected_coin === COINS_HIGH;
@@ -346,6 +410,7 @@ const flora_coins_loop = makeRetryLoop(
     phaseName: 'comp_coins_flora',
     isRetry,
     coinMode: true,
+    correctFn: ({ selectedCoin }) => selectedCoin === COINS_LOW,
     onFinish: (data) => {
       data.response_coins_flora = data.selected_coin;
       data.correct = data.selected_coin === COINS_LOW;
@@ -356,21 +421,27 @@ const flora_coins_loop = makeRetryLoop(
 
 
 // ============================================================
-// 6–8.  CHARABOTH → MC comp checks (one per page, each retries)
+// 6–8.  MC comp checks (one per page, each retries)
 // ============================================================
 const MC_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Both'];
 
-// Who lives in the country?
+// Who lives in the country that loves basketball?
 const mc_lives_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.charaboth,
-    question: `Who lives in the country shown in the video?`,
+    videoSrc: `videos/comp_country.mp4`,
+    question: `Who lives in the country that loves basketball?`,
     choices: MC_OPTIONS,
     phaseName: 'comp_who_lives',
     isRetry,
+    correctFn: ({ selectedIndex }) => {
+      const selected = MC_OPTIONS[selectedIndex];
+      const expected = (condition === 'society') ? CHAR_HIGH : 'Both';
+      return selected === expected;
+    },
     onFinish: (data) => {
       data.response = MC_OPTIONS[data.selected_index] ?? null;
-      data.correct = data.response === 'Both';
+      const expected = (condition === 'society') ? CHAR_HIGH : 'Both';
+      data.correct = data.response === expected;
     },
   }),
   (data) => data.correct === true
@@ -379,11 +450,12 @@ const mc_lives_loop = makeRetryLoop(
 // Who earns more coins?
 const mc_earns_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.charaboth,
+    videoSrc: `videos/comp_coins.mp4`,
     question: `Who earns more coins?`,
     choices: MC_OPTIONS,
     phaseName: 'comp_who_earns',
     isRetry,
+    correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === CHAR_HIGH,
     onFinish: (data) => {
       data.response = MC_OPTIONS[data.selected_index] ?? null;
       data.correct = data.response === CHAR_HIGH;
@@ -395,16 +467,17 @@ const mc_earns_loop = makeRetryLoop(
 // Who works hard?
 //   merit   → Jane only  (CHAR_HIGH)
 //   society → Both work hard
-//   control → update below as needed
-const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, society: 'Both', control: CHAR_HIGH }[condition];
+//   control → Both work hard
+const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, society: 'Both', control: 'Both' }[condition];
 
 const mc_works_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.charaboth,
+    videoSrc: `videos/comp_work.mp4`,
     question: `Who works hard?`,
     choices: MC_OPTIONS,
     phaseName: 'comp_who_works',
     isRetry,
+    correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === WHO_WORKS_CORRECT,
     onFinish: (data) => {
       data.response = MC_OPTIONS[data.selected_index] ?? null;
       data.correct = data.response === WHO_WORKS_CORRECT;
@@ -415,13 +488,13 @@ const mc_works_loop = makeRetryLoop(
 
 
 // ============================================================
-// 9.  CHARABOTH → DV: Morality rating  (always first DV)
+// 9.  DV: Morality rating  (always first DV)
 // ============================================================
 const MORALITY_OPTIONS = ['Very not ok', 'A little not ok', 'A little ok', 'Very ok'];
 
 const dv_morality_rating = makeVideoQuestionTrial({
-  videoSrc: VIDEOS.charaboth,
-  question: `Is it ok or not ok that <strong>${CHAR_HIGH}</strong> earns
+  videoSrc: dvVid('moral'),
+  question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
               <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
               earns <strong>${COINS_LOW} coins</strong>?`,
   choices: MORALITY_OPTIONS,
@@ -434,11 +507,11 @@ const dv_morality_rating = makeVideoQuestionTrial({
 
 
 // ============================================================
-// 10. CHARABOTH → DV: Morality open-ended
+// 10. DV: Morality open-ended
 // ============================================================
 const dv_morality_openended = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(VIDEOS.charaboth, 'moral-oe',
+  preamble: buildVideoPreamble(dvVid('moral2'), 'moral-oe',
     `Can you tell me why you think that?`),
   questions: [{
     prompt: '',
@@ -448,6 +521,24 @@ const dv_morality_openended = {
     required: true,
   }],
   data: { phase: 'dv_morality_openended' },
+  on_load: function () {
+    const v = document.getElementById('vid-moral-oe');
+    if (!v) return;
+
+    v.muted = false;
+    const promise = v.play();
+    if (promise !== undefined) {
+      promise.catch(() => {
+        v.controls = true;
+      });
+    }
+
+    const unmute = () => {
+      v.muted = false;
+      document.removeEventListener('click', unmute);
+    };
+    document.addEventListener('click', unmute, { once: true });
+  },
 };
 
 // Helper: build video + question preamble for jsPsychSurveyText trials
@@ -455,7 +546,7 @@ function buildVideoPreamble(src, idSuffix, questionText) {
   return `
     <div class="video-question-wrap">
       <div class="video-container">
-        <video id="vid-${idSuffix}" width="640" playsinline autoplay muted>
+        <video id="vid-${idSuffix}" width="960" playsinline autoplay>
           <source src="${src}" type="video/mp4">
         </video>
         <button class="replay-btn" onclick="
@@ -475,7 +566,7 @@ function buildVideoPreamble(src, idSuffix, questionText) {
 const RESOURCE_OPTIONS = ['Keep it the same', 'Change it'];
 
 const dv_resource_choice = makeVideoQuestionTrial({
-  videoSrc: VIDEOS.charaboth,
+  videoSrc: dvVid('resource'),
   question: `Imagine you could decide how many coins <strong>${CHAR_HIGH}</strong>
               and <strong>${CHAR_LOW}</strong> get paid. Would you keep it the same
               (where ${CHAR_HIGH} gets more), or would you change it?`,
@@ -491,8 +582,8 @@ const CHANGE_OPTIONS = [`${CHAR_HIGH} gets more`, `${CHAR_LOW} gets more`, 'They
 
 const dv_resource_followup = {
   timeline: [makeVideoQuestionTrial({
-    videoSrc: VIDEOS.charaboth,
-    question: `If you changed it, how would you set the coins?`,
+    videoSrc: dvVid('resource2'),
+    question: `Would you have Jane get more, Flora get more, or have them get the same amount?`,
     choices: CHANGE_OPTIONS,
     phaseName: 'dv_resource_followup',
     showQuestionAfterVideo: false,
@@ -512,7 +603,7 @@ const dv_resource_block = { timeline: [dv_resource_choice, dv_resource_followup]
 const HELP_OPTIONS = ['Yes', 'No'];
 
 const dv_help_rating = makeVideoQuestionTrial({
-  videoSrc: VIDEOS.charaboth,
+  videoSrc: dvVid('help'),
   question: `Do you think people like <strong>${CHAR_HIGH}</strong>, who have more coins,
               should help people like <strong>${CHAR_LOW}</strong>, who have less coins?`,
   choices: HELP_OPTIONS,
@@ -525,7 +616,7 @@ const dv_help_rating = makeVideoQuestionTrial({
 
 const dv_help_how = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(VIDEOS.charaboth, 'help-how',
+  preamble: buildVideoPreamble(dvVid('help2'), 'help-how',
     `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`),
   questions: [{
     prompt: '', name: 'help_how',
@@ -540,7 +631,7 @@ const dv_help_block = { timeline: [dv_help_rating, dv_help_how] };
 const LIKE_OPTIONS = ['Not at all', 'A small amount', 'A medium amount', 'A large amount'];
 
 const dv_like_jane = makeVideoQuestionTrial({
-  videoSrc: VIDEOS.charaboth,
+  videoSrc: dvVid('likeA'),
   question: `How much do you like <strong>${CHAR_HIGH}</strong>?`,
   choices: LIKE_OPTIONS,
   phaseName: 'dv_like_jane',
@@ -549,7 +640,7 @@ const dv_like_jane = makeVideoQuestionTrial({
 });
 
 const dv_like_flora = makeVideoQuestionTrial({
-  videoSrc: VIDEOS.charaboth,
+  videoSrc: dvVid('likeB'),
   question: `How much do you like <strong>${CHAR_LOW}</strong>?`,
   choices: LIKE_OPTIONS,
   phaseName: 'dv_like_flora',
@@ -598,6 +689,26 @@ const SOLUTIONS = [
   },
 ];
 
+if (condition === 'society') {
+  SOLUTIONS.push(
+    {
+      key: 'change_skill',
+      goodbad: `Someone said maybe ${CHAR_LOW} should change skills. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to change skills?`,
+    },
+    {
+      key: 'change_move',
+      goodbad: `Someone said maybe ${CHAR_LOW} should move to a new place. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to move?`,
+    },
+    {
+      key: 'change_society',
+      goodbad: `Someone said maybe society should change rules. What do you think?`,
+      easyhard: `How hard is it for society to change rules?`,
+    }
+  );
+}
+
 const GOODBAD_OPTIONS = ['Very bad', 'Sort of bad', 'Ok', 'Sort of good', 'Very good'];
 const EASYHARD_OPTIONS = ['Very hard', 'Sort of hard', 'Ok', 'Sort of easy', 'Very easy'];
 
@@ -618,7 +729,7 @@ const dv_solutions_free = {
 // 13. Good/Bad — one trial per solution
 const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
-    videoSrc: VIDEOS.solution,
+    videoSrc: solVid(s.key),
     question: s.goodbad,
     choices: GOODBAD_OPTIONS,
     phaseName: `dv_goodbad_${s.key}`,
@@ -630,7 +741,7 @@ const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
 // 14. Easy/Hard — one trial per solution
 const dv_solutions_easyhard_trials = SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
-    videoSrc: VIDEOS.solution,
+    videoSrc: solidifVid(s.key),
     question: s.easyhard,
     choices: EASYHARD_OPTIONS,
     phaseName: `dv_easyhard_${s.key}`,
@@ -661,14 +772,16 @@ const end_screen = {
 // ============================================================
 const timeline = [
   welcome,
+  general_intro,
 
   // ── Comp checks ──────────────────────────────────────────
   zazz_check_loop,       // intro video  → Zazz question
+  ...(condition === 'society' ? [zazz_check_loop2] : []),
   jane_coins_loop,       // chara1 video → Jane's coins
   flora_coins_loop,      // chara2 video → Flora's coins
   mc_lives_loop,         // charaboth    → who lives there
-  mc_earns_loop,         // charaboth    → who earns more
   mc_works_loop,         // charaboth    → who works hard
+  mc_earns_loop,         // charaboth    → who earns more
 
   // ── Morality (always first DV) ───────────────────────────
   dv_morality_rating,
