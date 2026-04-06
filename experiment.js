@@ -68,6 +68,18 @@ const VIDEOS = {
   solution: vid('solution'),
 };
 
+const video_config = { type: chsRecord.VideoConfigPlugin };
+
+const video_consent = {
+  type: chsRecord.VideoConsentPlugin,
+  PIName: 'Vivian Liu',
+  institution: 'Brown University',
+  PIContact: 'Vivian Liu at vivian_liu97@brown.edu',
+  payment: 'After you finish the study, we will email you a $7 gift card within approximately three days. To be eligible for the gift card your child must be in the age range for this study, you need to submit a valid consent statement, and we need to see that there is a child with you. But we will send a gift card even if you do not finish the whole study or we are not able to use your child\'s data! There are no other direct benefits to you or your child from participating, but we hope you will enjoy the experience.',
+  procedures: 'Your child will be shown videos of lots of different people.',
+  purpose: 'What do children think about the reasons behind why people get paid differently?',
+};
+
 
 // ============================================================
 // CORE HELPER: makeVideoQuestionTrial
@@ -947,11 +959,15 @@ const end_screen = {
   data: { phase: 'end' },
 };
 
+const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
+
 
 // ============================================================
 // TIMELINE
 // ============================================================
 const timeline = [
+  video_config,
+  video_consent,
   welcome,
   general_intro,
 
@@ -986,6 +1002,7 @@ const timeline = [
   ...eqgen_random_trials,
 
   end_screen,
+  exit_survey,
 ];
 
 jsPsych.run(timeline);
