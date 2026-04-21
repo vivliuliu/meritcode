@@ -68,8 +68,9 @@ const VIDEOS = {
   solution: vid('solution'),
 };
 
-const video_config = { type: chsRecord.VideoConfigPlugin };
+// const video_config = { type: chsRecord.VideoConfigPlugin };
 
+/* COMMENTED OUT - video consent for now
 const video_consent = {
   type: chsRecord.VideoConsentPlugin,
   PIName: 'Vivian Liu',
@@ -79,6 +80,10 @@ const video_consent = {
   procedures: 'Your child will be shown videos of lots of different people.',
   purpose: 'What do children think about the reasons behind why people get paid differently?',
 };
+*/
+
+// const startRec = { type: chsRecord.StartRecordPlugin };
+// const stopRec = { type: chsRecord.StopRecordPlugin };
 
 
 // ============================================================
@@ -959,15 +964,16 @@ const end_screen = {
   data: { phase: 'end' },
 };
 
-const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
+// const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
 
 
 // ============================================================
 // TIMELINE
 // ============================================================
 const timeline = [
-  video_config,
-  video_consent,
+  // video_config,
+  // video_consent,
+  // startRec,
   welcome,
   general_intro,
 
@@ -1002,7 +1008,8 @@ const timeline = [
   ...eqgen_random_trials,
 
   end_screen,
-  exit_survey,
+  //stopRec,
+  //exit_survey,
 ];
 
 jsPsych.run(timeline);
