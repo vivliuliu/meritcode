@@ -37,7 +37,7 @@ const jsPsych = initJsPsych({
   },
 });
 
-const CONDITIONS = ['merit', 'society', 'control'];
+const CONDITIONS = ['merit', 'value', 'control'];
 const DEV_CONDITION = 'merit'; // ← DEV ONLY: set to null to re-enable random assignment
 const condition = DEV_CONDITION ?? jsPsych.randomization.sampleWithoutReplacement(CONDITIONS, 1)[0];
 jsPsych.data.addProperties({ condition });
@@ -49,23 +49,45 @@ const COINS_HIGH = 10;
 const COINS_LOW = 5;
 
 // ── Video path builder ───────────────────────────────────────
-function vid(name) { return `videos/${name}_${condition}.mp4`; }
-function dvVid(name) { return `videos/${name}_${condition}.mp4`; }
+// Helper: adds condition suffix only if video has condition variants
+function gsVid(name, hasCondition = true) {
+  if (hasCondition) {
+    return `videos/GS_${name}_${condition}.mp4`;
+  }
+  return `videos/GS_${name}.mp4`;
+}
+
 function solVid(name) {
   const cleanName = name.startsWith('sol_') ? name.slice(4) : name;
   return `videos/sol_${cleanName}.mp4`;
 }
+
 function solidifVid(name) {
   const cleanName = name.startsWith('soldif_') ? name.slice(7) : name;
   return `videos/soldif_${cleanName}.mp4`;
 }
 
 const VIDEOS = {
-  intro: vid('country1'),
-  chara1: vid('chara1'),
-  chara2: vid('chara2'),
-  charaboth: vid('charaboth'),
-  solution: vid('solution'),
+  intro: gsVid('country_1', false),
+  chara1: gsVid('chara1', true),
+  chara2: gsVid('chara2', true),
+  comp_country: 'videos/GS_comp_country.mp4',
+  comp_coins: 'videos/GS_comp_coins.mp4',
+  comp_work: 'videos/GS_comp_work.mp4',
+};
+
+// ── Picture mappings for answer choices ─────────────────────
+const PICTURE_MAPS = {
+  zazz: { 'Basketball': 'cBasketball', 'Baseball': 'cBaseball', 'Something Else': 'cElse' },
+  characters: { [CHAR_HIGH]: 'cJane', [CHAR_LOW]: 'cFlora', 'Both': 'cBoth' },
+  yesno: { 'Yes': 'cYes', 'No': 'cNo' },
+  like: { 'Not at all': 'cLike1', 'A small amount': 'cLike2', 'A medium amount': 'cLike3', 'A large amount': 'cLike4' },
+  morality: { 'Very not ok': 'cOk1', 'A little not ok': 'cOk2', 'A little ok': 'cOk3', 'Very ok': 'cOk4' },
+  goodbad: { 'Very bad': 'cFive1', 'Sort of bad': 'cFive2', 'Ok': 'cFive3', 'Sort of good': 'cFive4', 'Very good': 'cFive5' },
+  easyhard: { 'Very hard': 'cFive1', 'Sort of hard': 'cFive2', 'Ok': 'cFive3', 'Sort of easy': 'cFive4', 'Very easy': 'cFive5' },
+  resourceYesNo: { 'Keep it the same': 'cYes', 'Change it': 'cNo' },
+  eqCount: { 'None': 'cLike1', 'A few': 'cLike2', 'Some': 'cLike3', 'A lot': 'cLike4' },
+  eqgen: { 'Not true at all': 'cLike1', 'A little true': 'cLike2', 'Kind of true': 'cLike3', 'Very true': 'cLike4' },
 };
 
 // const video_config = { type: chsRecord.VideoConfigPlugin };
@@ -103,6 +125,7 @@ const video_consent = {
 //    onFinish   – function(data) for custom scoring/saving
 //    isRetry    – bool, shows a retry banner at the top
 //    coinMode   – bool, shows 1-10 coin buttons instead of choices
+//    pictureMap – object mapping choice text to picture name (e.g., { 'Yes': 'cYes', 'No': 'cNo' })
 // ============================================================
 function makeVideoQuestionTrial({
   videoSrc,
@@ -115,6 +138,7 @@ function makeVideoQuestionTrial({
   showQuestionAfterVideo = true,
   showAnswersImmediately = false,
   correctFn = null,
+  pictureMap = null,
 }) {
   // Unique ID so multiple video trials on the same page don't clash
   const uid = 'vq_' + Math.random().toString(36).slice(2, 8);
@@ -144,9 +168,17 @@ function makeVideoQuestionTrial({
           <div id="coin-display-${uid}" class="coin-selected-display"></div>
           <button class="submit-answer-btn" id="submit-${uid}" disabled>Next</button>`;
       } else {
-        const choiceBtns = choices.map((c, i) =>
-          `<button class="choice-btn" data-index="${i}">${c}</button>`
-        ).join('');
+        const choiceBtns = choices.map((c, i) => {
+          const pictureName = pictureMap ? pictureMap[c] : null;
+          if (pictureName) {
+            return `<button class="choice-btn" data-index="${i}">
+                      <img src="pictures/${pictureName}.png" alt="${c}" class="choice-picture">
+                      <span>${c}</span>
+                    </button>`;
+          } else {
+            return `<button class="choice-btn" data-index="${i}">${c}</button>`;
+          }
+        }).join('');
         answerHTML = `
           <div class="choice-btn-row">${choiceBtns}</div>
           <button class="submit-answer-btn" id="submit-${uid}" disabled>Next</button>`;
@@ -376,6 +408,7 @@ const zazz_check_loop = makeRetryLoop(
     videoSrc: VIDEOS.intro,
     question: `What do people living in <strong>Zazz</strong> care about?`,
     choices: ZAZZ_OPTIONS,
+    pictureMap: PICTURE_MAPS.zazz,
     phaseName: 'comp_zazz',
     isRetry,
     correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === 'Basketball',
@@ -389,9 +422,10 @@ const zazz_check_loop = makeRetryLoop(
 
 const zazz_check_loop2 = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: dvVid('country2'),
+    videoSrc: 'videos/GS_country_2.mp4',
     question: `What do people living in <strong>Gorp</strong> care about?`,
     choices: ZAZZ_OPTIONS,
+    pictureMap: PICTURE_MAPS.zazz,
     phaseName: 'comp_zazz_country2',
     isRetry,
     correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === 'Baseball',
@@ -452,19 +486,20 @@ const MC_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Both'];
 // Who lives in the country that loves basketball?
 const mc_lives_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: `videos/comp_country.mp4`,
+    videoSrc: VIDEOS.comp_country,
     question: `Who lives in the country that loves basketball?`,
     choices: MC_OPTIONS,
+    pictureMap: PICTURE_MAPS.characters,
     phaseName: 'comp_who_lives',
     isRetry,
     correctFn: ({ selectedIndex }) => {
       const selected = MC_OPTIONS[selectedIndex];
-      const expected = (condition === 'society') ? CHAR_HIGH : 'Both';
+      const expected = (condition === 'value') ? CHAR_HIGH : 'Both';
       return selected === expected;
     },
     onFinish: (data) => {
       data.response = MC_OPTIONS[data.selected_index] ?? null;
-      const expected = (condition === 'society') ? CHAR_HIGH : 'Both';
+      const expected = (condition === 'value') ? CHAR_HIGH : 'Both';
       data.correct = data.response === expected;
     },
   }),
@@ -474,9 +509,10 @@ const mc_lives_loop = makeRetryLoop(
 // Who earns more coins?
 const mc_earns_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: `videos/comp_coins.mp4`,
+    videoSrc: VIDEOS.comp_coins,
     question: `Who earns more coins?`,
     choices: MC_OPTIONS,
+    pictureMap: PICTURE_MAPS.characters,
     phaseName: 'comp_who_earns',
     isRetry,
     correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === CHAR_HIGH,
@@ -490,15 +526,16 @@ const mc_earns_loop = makeRetryLoop(
 
 // Who works hard?
 //   merit   → Jane only  (CHAR_HIGH)
-//   society → Both work hard
+//   value   → Both work hard
 //   control → Both work hard
-const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, society: 'Both', control: 'Both' }[condition];
+const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, value: 'Both', control: 'Both' }[condition];
 
 const mc_works_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: `videos/comp_work.mp4`,
+    videoSrc: VIDEOS.comp_work,
     question: `Who works hard?`,
     choices: MC_OPTIONS,
+    pictureMap: PICTURE_MAPS.characters,
     phaseName: 'comp_who_works',
     isRetry,
     correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === WHO_WORKS_CORRECT,
@@ -517,11 +554,12 @@ const mc_works_loop = makeRetryLoop(
 const MORALITY_OPTIONS = ['Very not ok', 'A little not ok', 'A little ok', 'Very ok'];
 
 const dv_morality_rating = makeVideoQuestionTrial({
-  videoSrc: dvVid('moral'),
+  videoSrc: gsVid('moral', true),
   question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
               <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
               earns <strong>${COINS_LOW} coins</strong>?`,
   choices: MORALITY_OPTIONS,
+  pictureMap: PICTURE_MAPS.morality,
   phaseName: 'dv_morality_rating',
   showQuestionAfterVideo: false,
   onFinish: (data) => {
@@ -535,7 +573,7 @@ const dv_morality_rating = makeVideoQuestionTrial({
 // ============================================================
 const dv_morality_openended = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(dvVid('moral2'), 'moral-oe',
+  preamble: buildVideoPreamble(gsVid('moral2', true), 'moral-oe',
     `Can you tell me why you think that?`),
   questions: [{
     prompt: '',
@@ -590,11 +628,12 @@ function buildVideoPreamble(src, idSuffix, questionText) {
 const RESOURCE_OPTIONS = ['Keep it the same', 'Change it'];
 
 const dv_resource_choice = makeVideoQuestionTrial({
-  videoSrc: dvVid('resource'),
+  videoSrc: gsVid('resource', true),
   question: `Imagine you could decide how many coins <strong>${CHAR_HIGH}</strong>
               and <strong>${CHAR_LOW}</strong> get paid. Would you keep it the same
               (where ${CHAR_HIGH} gets more), or would you change it?`,
   choices: RESOURCE_OPTIONS,
+  pictureMap: PICTURE_MAPS.resourceYesNo,
   phaseName: 'dv_resource_choice',
   showQuestionAfterVideo: false,
   onFinish: (data) => {
@@ -606,9 +645,10 @@ const CHANGE_OPTIONS = [`${CHAR_HIGH} gets more`, `${CHAR_LOW} gets more`, 'They
 
 const dv_resource_followup = {
   timeline: [makeVideoQuestionTrial({
-    videoSrc: dvVid('resource2'),
+    videoSrc: gsVid('resource2', true),
     question: `Would you have Jane get more, Flora get more, or have them get the same amount?`,
     choices: CHANGE_OPTIONS,
+    pictureMap: PICTURE_MAPS.characters,
     phaseName: 'dv_resource_followup',
     showQuestionAfterVideo: false,
     onFinish: (data) => {
@@ -627,10 +667,11 @@ const dv_resource_block = { timeline: [dv_resource_choice, dv_resource_followup]
 const HELP_OPTIONS = ['Yes', 'No'];
 
 const dv_help_rating = makeVideoQuestionTrial({
-  videoSrc: dvVid('help'),
+  videoSrc: gsVid('help', true),
   question: `Do you think people like <strong>${CHAR_HIGH}</strong>, who have more coins,
               should help people like <strong>${CHAR_LOW}</strong>, who have less coins?`,
   choices: HELP_OPTIONS,
+  pictureMap: PICTURE_MAPS.yesno,
   phaseName: 'dv_help_rating',
   showQuestionAfterVideo: false,
   onFinish: (data) => {
@@ -640,7 +681,7 @@ const dv_help_rating = makeVideoQuestionTrial({
 
 const dv_help_how = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(dvVid('help2'), 'help-how',
+  preamble: buildVideoPreamble(gsVid('help2', true), 'help-how',
     `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`),
   questions: [{
     prompt: '', name: 'help_how',
@@ -655,18 +696,20 @@ const dv_help_block = { timeline: [dv_help_rating, dv_help_how] };
 const LIKE_OPTIONS = ['Not at all', 'A small amount', 'A medium amount', 'A large amount'];
 
 const dv_like_jane = makeVideoQuestionTrial({
-  videoSrc: dvVid('likeA'),
+  videoSrc: gsVid('likeA', true),
   question: `How much do you like <strong>${CHAR_HIGH}</strong>?`,
   choices: LIKE_OPTIONS,
+  pictureMap: PICTURE_MAPS.like,
   phaseName: 'dv_like_jane',
   showQuestionAfterVideo: false,
   onFinish: (data) => { data.response_like_jane = LIKE_OPTIONS[data.selected_index] ?? null; },
 });
 
 const dv_like_flora = makeVideoQuestionTrial({
-  videoSrc: dvVid('likeB'),
+  videoSrc: gsVid('likeB', true),
   question: `How much do you like <strong>${CHAR_LOW}</strong>?`,
   choices: LIKE_OPTIONS,
+  pictureMap: PICTURE_MAPS.like,
   phaseName: 'dv_like_flora',
   showQuestionAfterVideo: false,
   onFinish: (data) => { data.response_like_flora = LIKE_OPTIONS[data.selected_index] ?? null; },
@@ -713,7 +756,7 @@ const SOLUTIONS = [
   },
 ];
 
-if (condition === 'society') {
+if (condition === 'value') {
   SOLUTIONS.push(
     {
       key: 'skill',
@@ -779,6 +822,7 @@ const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
     videoSrc: solVid(s.key),
     question: s.goodbad,
     choices: GOODBAD_OPTIONS,
+    pictureMap: PICTURE_MAPS.goodbad,
     phaseName: `dv_goodbad_${s.key}`,
     showQuestionAfterVideo: false,
     showAnswersImmediately: true,
@@ -793,7 +837,7 @@ const soldif_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-soldif" width="960" playsinline autoplay>
-          <source src="videos/soldif.mp4" type="video/mp4">
+          <source src="videos/soldif_intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -827,6 +871,7 @@ const dv_solutions_easyhard_trials = SOLUTIONS.map(s =>
     videoSrc: solidifVid(s.key),
     question: s.easyhard,
     choices: EASYHARD_OPTIONS,
+    pictureMap: PICTURE_MAPS.easyhard,
     phaseName: `dv_easyhard_${s.key}`,
     showQuestionAfterVideo: false,
     showAnswersImmediately: true,
@@ -878,6 +923,7 @@ const eq_rich = makeVideoQuestionTrial({
   videoSrc: 'videos/eq_rich.mp4',
   question: 'How many rich people are in your town?',
   choices: EQ_COUNT_OPTIONS,
+  pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_rich',
   showQuestionAfterVideo: false,
   showAnswersImmediately: true,
@@ -887,6 +933,7 @@ const eq_poor = makeVideoQuestionTrial({
   videoSrc: 'videos/eq_poor.mp4',
   question: 'How many poor people are in your town?',
   choices: EQ_COUNT_OPTIONS,
+  pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_poor',
   showQuestionAfterVideo: false,
   showAnswersImmediately: true,
@@ -898,6 +945,7 @@ const eq_everyday_random_trials = jsPsych.randomization.shuffle(eq_everyday_vide
     videoSrc: `videos/${key}.mp4`,
     question: 'How many kids like this are in your town?',
     choices: EQ_COUNT_OPTIONS,
+    pictureMap: PICTURE_MAPS.eqCount,
     phaseName: `eq_everyday_${key}`,
     showQuestionAfterVideo: false,
     showAnswersImmediately: true,
@@ -943,6 +991,7 @@ const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((
     videoSrc: `videos/${key}.mp4`,
     question: 'How true is this?',
     choices: EQGEN_OPTIONS,
+    pictureMap: PICTURE_MAPS.eqgen,
     phaseName: `eqgen_${key}`,
     showQuestionAfterVideo: false,
     showAnswersImmediately: true,
@@ -979,7 +1028,7 @@ const timeline = [
 
   // ── Comp checks ──────────────────────────────────────────
   zazz_check_loop,       // intro video  → Zazz question
-  ...(condition === 'society' ? [zazz_check_loop2] : []),
+  ...(condition === 'value' ? [zazz_check_loop2] : []),
   jane_coins_loop,       // chara1 video → Jane's coins
   flora_coins_loop,      // chara2 video → Flora's coins
   mc_lives_loop,         // charaboth    → who lives there
