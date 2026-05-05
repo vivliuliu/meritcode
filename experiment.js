@@ -26,13 +26,13 @@
 //   15.  End screen
 // ============================================================
 
-
 // ============================================================
 // 1.  INIT + CONDITION ASSIGNMENT
 // ============================================================
 const jsPsych = initJsPsych({
   on_finish: function () {
-    jsPsych.data.get().localSave('csv', 'experiment_data.csv');
+    jsPsych.data.get().json()
+    // jsPsych.data.get().localSave('csv', 'experiment_data.csv');
     // For server upload, swap above for a fetch() POST
   },
 });
@@ -49,31 +49,32 @@ const COINS_HIGH = 10;
 const COINS_LOW = 5;
 
 // ── Video path builder ───────────────────────────────────────
+const GITHUB_BASE_URL = 'https://raw.githubusercontent.com/vivliuliu/meritvid/main/';
 // Helper: adds condition suffix only if video has condition variants
 function gsVid(name, hasCondition = true) {
   if (hasCondition) {
-    return `videos/GS_${name}_${condition}.mp4`;
+    return `${GITHUB_BASE_URL}GS_${name}_${condition}.mp4`;
   }
-  return `videos/GS_${name}.mp4`;
+  return `${GITHUB_BASE_URL}GS_${name}.mp4`;
 }
 
 function solVid(name) {
   const cleanName = name.startsWith('sol_') ? name.slice(4) : name;
-  return `videos/sol_${cleanName}.mp4`;
+  return `${GITHUB_BASE_URL}sol_${cleanName}.mp4`;
 }
 
 function solidifVid(name) {
   const cleanName = name.startsWith('soldif_') ? name.slice(7) : name;
-  return `videos/soldif_${cleanName}.mp4`;
+  return `${GITHUB_BASE_URL}soldif_${cleanName}.mp4`;
 }
 
 const VIDEOS = {
   intro: gsVid('country_1', false),
   chara1: gsVid('chara1', true),
   chara2: gsVid('chara2', true),
-  comp_country: 'videos/GS_comp_country.mp4',
-  comp_coins: 'videos/GS_comp_coins.mp4',
-  comp_work: 'videos/GS_comp_work.mp4',
+  comp_country: GITHUB_BASE_URL + 'GS_comp_country.mp4',
+  comp_coins: GITHUB_BASE_URL + 'GS_comp_coins.mp4',
+  comp_work: GITHUB_BASE_URL + 'GS_comp_work.mp4',
 };
 
 // ── Picture mappings for answer choices ─────────────────────
@@ -90,7 +91,126 @@ const PICTURE_MAPS = {
   eqgen: { 'Not true at all': 'cLike1', 'A little true': 'cLike2', 'Kind of true': 'cLike3', 'Very true': 'cLike4' },
 };
 
-// const video_config = { type: chsRecord.VideoConfigPlugin };
+// ── Static videos (preload all conditions) ──────────────────
+const STATIC_VIDEOS = [
+  GITHUB_BASE_URL + 'genintro.mp4',
+  GITHUB_BASE_URL + 'GS_country_1.mp4',
+  GITHUB_BASE_URL + 'GS_comp_country.mp4',
+  GITHUB_BASE_URL + 'GS_comp_coins.mp4',
+  GITHUB_BASE_URL + 'GS_comp_work.mp4',
+  GITHUB_BASE_URL + 'sol_intro.mp4',
+  GITHUB_BASE_URL + 'soldif_intro.mp4',
+  GITHUB_BASE_URL + 'eq_intro.mp4',
+  GITHUB_BASE_URL + 'eq_rich.mp4',
+  GITHUB_BASE_URL + 'eq_poor.mp4',
+  GITHUB_BASE_URL + 'eqgen_intro.mp4',
+  GITHUB_BASE_URL + 'eqgen_1.mp4',
+  GITHUB_BASE_URL + 'eqgen_2.mp4',
+  GITHUB_BASE_URL + 'eqgen_3.mp4',
+  GITHUB_BASE_URL + 'eqgen_4.mp4',
+  GITHUB_BASE_URL + 'eq_toy1.mp4',
+  GITHUB_BASE_URL + 'eq_toy2.mp4',
+  GITHUB_BASE_URL + 'eq_clothes1.mp4',
+  GITHUB_BASE_URL + 'eq_clothes2.mp4',
+  GITHUB_BASE_URL + 'eq_house1.mp4',
+  GITHUB_BASE_URL + 'eq_house2.mp4',
+  GITHUB_BASE_URL + 'eq_vacay1.mp4',
+  GITHUB_BASE_URL + 'eq_vacay2.mp4',
+];
+
+// ── Condition-specific videos (loaded per condition) ────────
+function getConditionSpecificVideos() {
+  const baseVideos = [
+    `${GITHUB_BASE_URL}GS_chara1_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_chara2_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_moral_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_resource_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_resource2_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_help_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_help2_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_likeA_${condition}.mp4`,
+    `${GITHUB_BASE_URL}GS_likeB_${condition}.mp4`,
+    `${GITHUB_BASE_URL}sol_work.mp4`,
+    `${GITHUB_BASE_URL}sol_need.mp4`,
+    `${GITHUB_BASE_URL}sol_equal.mp4`,
+    `${GITHUB_BASE_URL}sol_high.mp4`,
+    `${GITHUB_BASE_URL}sol_low.mp4`,
+    `${GITHUB_BASE_URL}soldif_work.mp4`,
+    `${GITHUB_BASE_URL}soldif_need.mp4`,
+    `${GITHUB_BASE_URL}soldif_equal.mp4`,
+    `${GITHUB_BASE_URL}soldif_high.mp4`,
+    `${GITHUB_BASE_URL}soldif_low.mp4`,
+  ];
+
+  // Condition-specific moral2
+  if (condition === 'merit' || condition === 'value') {
+    baseVideos.push(`${GITHUB_BASE_URL}GS_moral2_${condition}.mp4`);
+  }
+
+  // Value-condition specific videos
+  if (condition === 'value') {
+    baseVideos.push(GITHUB_BASE_URL + 'GS_country_2.mp4');
+    baseVideos.push(`${GITHUB_BASE_URL}sol_skill.mp4`);
+    baseVideos.push(`${GITHUB_BASE_URL}sol_move.mp4`);
+    baseVideos.push(`${GITHUB_BASE_URL}sol_society.mp4`);
+    baseVideos.push(`${GITHUB_BASE_URL}soldif_skill.mp4`);
+    baseVideos.push(`${GITHUB_BASE_URL}soldif_move.mp4`);
+    baseVideos.push(`${GITHUB_BASE_URL}soldif_society.mp4`);
+  }
+
+  return baseVideos;
+}
+
+// ── Video Preloader Function ───────────────────────────────
+async function preloadVideos(videoUrls, onProgress) {
+  const failed = [];
+  let loaded = 0;
+
+  for (const url of videoUrls) {
+    try {
+      await new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        video.preload = 'auto';
+
+        const timeout = setTimeout(() => {
+          reject(new Error('Timeout'));
+        }, 30000); // 30 second timeout per video
+
+        const handleCanPlay = () => {
+          clearTimeout(timeout);
+          video.removeEventListener('canplay', handleCanPlay);
+          video.removeEventListener('error', handleError);
+          resolve();
+        };
+
+        const handleError = () => {
+          clearTimeout(timeout);
+          video.removeEventListener('canplay', handleCanPlay);
+          video.removeEventListener('error', handleError);
+          reject(new Error(`Network error: ${video.error?.message || 'Unknown'}`));
+        };
+
+        video.addEventListener('canplay', handleCanPlay, { once: true });
+        video.addEventListener('error', handleError, { once: true });
+        video.src = url;
+      });
+
+      loaded++;
+      if (onProgress) {
+        const percentage = Math.round((loaded / videoUrls.length) * 100);
+        onProgress(percentage);
+      }
+    } catch (error) {
+      failed.push({ url, error: error.message });
+    }
+  }
+
+  if (failed.length > 0) {
+    const error = new Error(`Failed to load ${failed.length} video(s)`);
+    error.failed = failed;
+    throw error;
+  }
+}
 
 /* COMMENTED OUT - video consent for now
 const video_consent = {
@@ -181,7 +301,7 @@ function makeVideoQuestionTrial({
         }).join('');
         answerHTML = `
           <div class="choice-btn-row">${choiceBtns}</div>
-          <button class="submit-answer-btn" id="submit-${uid}" disabled>Next</button>`;
+          <button class="submit-answer-btn" id="submit-${uid}" disabled>Next →</button>`;
       }
 
       return `
@@ -193,7 +313,7 @@ function makeVideoQuestionTrial({
               <source src="${videoSrc}" type="video/mp4">
               Your browser does not support video playback.
             </video>
-            <button class="replay-btn" id="replay-${uid}">↺ Replay video</button>
+            <button class="replay-btn" id="replay-${uid}" style="display: none;">↺ Replay video</button>
           </div>
 
           <div class="question-text${showQuestionAfterVideo ? ' hidden-question' : ''}" id="question-${uid}">${question}</div>
@@ -257,6 +377,7 @@ function makeVideoQuestionTrial({
         v.addEventListener('ended', () => {
           if (questionEl) questionEl.classList.remove('hidden-question');
           if (!showAnswersImmediately) revealAnswers();
+          if (replay) replay.style.display = 'block';
         });
       }
 
@@ -335,14 +456,24 @@ function makeVideoQuestionTrial({
 // RETRY LOOP HELPER
 //   trialFactory(isRetry: bool) → jsPsych trial object
 //   isCorrect(lastTrialData)    → bool
+//
+//  Tracks number of attempts before correct answer
 // ============================================================
 function makeRetryLoop(trialFactory, isCorrect) {
   const loop = {
     _retry: false,
-    get timeline() { return [trialFactory(this._retry)]; },
+    _attempts: 0,
+    get timeline() {
+      this._attempts++;
+      return [trialFactory(this._retry)];
+    },
     loop_function: function (data) {
       const last = data.last(1).values()[0];
-      if (isCorrect(last)) { loop._retry = false; return false; }
+      if (isCorrect(last)) {
+        last.attempts = loop._attempts;
+        loop._retry = false;
+        return false;
+      }
       loop._retry = true;
       return true;
     },
@@ -363,7 +494,7 @@ const welcome = {
       <p>Please keep your <strong>sound on</strong> and read everything carefully.</p>
       <p>The study takes approximately <strong>10–15 minutes</strong>.</p>
     </div>`,
-  choices: ['Begin'],
+  choices: ['Begin →'],
   data: { phase: 'welcome' },
 };
 
@@ -373,13 +504,13 @@ const general_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-genintro" width="960" playsinline autoplay muted>
-          <source src="videos/genintro.mp4" type="video/mp4">
+          <source src="${GITHUB_BASE_URL}genintro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
       <div class="question-text">Click "Continue" when you are ready!</div>
     </div>`,
-  choices: ['Continue'],
+  choices: ['Continue →'],
   data: { phase: 'genintro' },
   on_load: function () {
     const v = document.getElementById('video-genintro');
@@ -422,7 +553,7 @@ const zazz_check_loop = makeRetryLoop(
 
 const zazz_check_loop2 = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: 'videos/GS_country_2.mp4',
+    videoSrc: GITHUB_BASE_URL + 'GS_country_2.mp4',
     question: `What do people living in <strong>Gorp</strong> care about?`,
     choices: ZAZZ_OPTIONS,
     pictureMap: PICTURE_MAPS.zazz,
@@ -574,13 +705,14 @@ const dv_morality_rating = makeVideoQuestionTrial({
 const dv_morality_openended = {
   type: jsPsychSurveyText,
   preamble: buildVideoPreamble(gsVid('moral2', true), 'moral-oe',
-    `Can you tell me why you think that?`),
+    `Can you tell me why you think that?`) +
+    `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
   questions: [{
     prompt: '',
     name: 'morality_why',
     placeholder: 'Type your answer here…',
     rows: 5,
-    required: true,
+    required: false,
   }],
   data: { phase: 'dv_morality_openended' },
   on_load: function () {
@@ -682,10 +814,11 @@ const dv_help_rating = makeVideoQuestionTrial({
 const dv_help_how = {
   type: jsPsychSurveyText,
   preamble: buildVideoPreamble(gsVid('help2', true), 'help-how',
-    `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`),
+    `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`) +
+    `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
   questions: [{
     prompt: '', name: 'help_how',
-    placeholder: 'Type your ideas here…', rows: 5, required: true,
+    placeholder: 'Type your ideas here…', rows: 5, required: false,
   }],
   data: { phase: 'dv_help_how' },
 };
@@ -786,12 +919,12 @@ const sol_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-sol-intro" width="960" playsinline autoplay>
-          <source src="videos/sol_intro.mp4" type="video/mp4">
+          <source src="${GITHUB_BASE_URL}sol_intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>Press Continue to let us know if these are good or bad ideas!</div>
     </div>`,
-  choices: ['Continue'],
+  choices: ['Continue →'],
   data: { phase: 'sol_intro' },
   on_load: function () {
     const v = document.getElementById('video-sol-intro');
@@ -837,13 +970,13 @@ const soldif_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-soldif" width="960" playsinline autoplay>
-          <source src="videos/soldif_intro.mp4" type="video/mp4">
+          <source src="${GITHUB_BASE_URL}soldif_intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
       <div class="question-text">Click Continue to tell us if these are easy or hard to do!</div>
     </div>`,
-  choices: ['Continue'],
+  choices: ['Continue →'],
   data: { phase: 'soldif_intro' },
   on_load: function () {
     const v = document.getElementById('video-soldif');
@@ -892,13 +1025,13 @@ const eq_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-eq-intro" width="960" playsinline autoplay>
-          <source src="videos/eq_intro.mp4" type="video/mp4">
+          <source src="${GITHUB_BASE_URL}eq_intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
       <div class="question-text">Click Continue when ready.</div>
     </div>`,
-  choices: ['Continue'],
+  choices: ['Continue →'],
   data: { phase: 'eq_intro' },
   on_load: function () {
     const v = document.getElementById('video-eq-intro');
@@ -920,7 +1053,7 @@ const eq_intro = {
 };
 
 const eq_rich = makeVideoQuestionTrial({
-  videoSrc: 'videos/eq_rich.mp4',
+  videoSrc: GITHUB_BASE_URL + 'eq_rich.mp4',
   question: 'How many rich people are in your town?',
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
@@ -930,7 +1063,7 @@ const eq_rich = makeVideoQuestionTrial({
 });
 
 const eq_poor = makeVideoQuestionTrial({
-  videoSrc: 'videos/eq_poor.mp4',
+  videoSrc: GITHUB_BASE_URL + 'eq_poor.mp4',
   question: 'How many poor people are in your town?',
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
@@ -942,7 +1075,7 @@ const eq_poor = makeVideoQuestionTrial({
 const eq_everyday_videos = ['eq_toy1', 'eq_toy2', 'eq_clothes1', 'eq_clothes2', 'eq_house1', 'eq_house2', 'eq_vacay1', 'eq_vacay2'];
 const eq_everyday_random_trials = jsPsych.randomization.shuffle(eq_everyday_videos.map((key) =>
   makeVideoQuestionTrial({
-    videoSrc: `videos/${key}.mp4`,
+    videoSrc: GITHUB_BASE_URL + `${key}.mp4`,
     question: 'How many kids like this are in your town?',
     choices: EQ_COUNT_OPTIONS,
     pictureMap: PICTURE_MAPS.eqCount,
@@ -958,13 +1091,13 @@ const eqgen_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-eqgen-intro" width="960" playsinline autoplay>
-          <source src="videos/eqgen_intro.mp4" type="video/mp4">
+          <source src="${GITHUB_BASE_URL}eqgen_intro.mp4" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
       <div class="question-text">Click Continue when ready.</div>
     </div>`,
-  choices: ['Continue'],
+  choices: ['Continue →'],
   data: { phase: 'eqgen_intro' },
   on_load: function () {
     const v = document.getElementById('video-eqgen-intro');
@@ -988,7 +1121,7 @@ const eqgen_intro = {
 const eqgen_video_keys = ['eqgen_1', 'eqgen_2', 'eqgen_3', 'eqgen_4'];
 const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((key) =>
   makeVideoQuestionTrial({
-    videoSrc: `videos/${key}.mp4`,
+    videoSrc: GITHUB_BASE_URL + `${key}.mp4`,
     question: 'How true is this?',
     choices: EQGEN_OPTIONS,
     pictureMap: PICTURE_MAPS.eqgen,
@@ -1009,11 +1142,71 @@ const end_screen = {
       <p>Your responses have been recorded.</p>
       <p>You may now close this window.</p>
     </div>`,
-  choices: ['Finish'],
+  choices: ['Finish →'],
   data: { phase: 'end' },
 };
 
 // const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
+
+// ============================================================
+// PRELOADING SCREEN
+// ============================================================
+let preloadRetries = 0;
+const MAX_RETRIES = 3;
+
+const preloading_screen = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="instruction-text">
+      <h2>Loading videos...</h2>
+      <p><strong><span id="progress">0%</span></strong></p>
+      <p id="status" style="font-size: 0.9em; color: #666;"></p>
+    </div>
+    <div id="preload-container" style="display: none;"></div>`,
+  choices: [],
+  data: { phase: 'preloading' },
+  on_load: async function () {
+    const progressEl = document.getElementById('progress');
+    const statusEl = document.getElementById('status');
+    const container = document.getElementById('preload-container');
+
+    async function runPreload() {
+      try {
+        const allVideos = [...STATIC_VIDEOS, ...getConditionSpecificVideos()];
+
+        statusEl.textContent = `Loading ${allVideos.length} videos...`;
+
+        await preloadVideos(allVideos, (percentage) => {
+          progressEl.textContent = percentage + '%';
+        });
+
+        statusEl.textContent = 'Ready!';
+        setTimeout(() => jsPsych.finishTrial(), 500);
+      } catch (error) {
+        preloadRetries++;
+        statusEl.style.color = '#d32f2f';
+
+        if (preloadRetries < MAX_RETRIES) {
+          statusEl.innerHTML = `<strong>Error loading videos:</strong><br>${error.failed?.[0]?.url || error.message}<br><br><button id="retry-btn" class="jspsych-btn">Retry (${preloadRetries}/${MAX_RETRIES})</button>`;
+          document.getElementById('retry-btn').addEventListener('click', () => {
+            preloadRetries = 0;
+            progressEl.textContent = '0%';
+            statusEl.textContent = 'Retrying...';
+            statusEl.style.color = '#666';
+            runPreload();
+          });
+        } else {
+          statusEl.innerHTML = `<strong>Failed to load videos after ${MAX_RETRIES} attempts.</strong><br>Network issues may be blocking video access. You can continue, but videos may not play smoothly.<br><br><button id="continue-btn" class="jspsych-btn">Continue Offline</button>`;
+          document.getElementById('continue-btn').addEventListener('click', () => {
+            jsPsych.finishTrial();
+          });
+        }
+      }
+    }
+
+    runPreload();
+  },
+};
 
 
 // ============================================================
@@ -1023,6 +1216,7 @@ const timeline = [
   // video_config,
   // video_consent,
   // startRec,
+  preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
 
