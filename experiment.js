@@ -262,6 +262,7 @@ function makeVideoQuestionTrial({
   showAnswersImmediately = false,
   correctFn = null,
   pictureMap = null,
+  disableReplay = false,
 }) {
   // Unique ID so multiple video trials on the same page don't clash
   const uid = 'vq_' + Math.random().toString(36).slice(2, 8);
@@ -323,7 +324,7 @@ function makeVideoQuestionTrial({
         <div class="video-question-wrap">
 
           <div class="video-container">
-            <video id="vid-${uid}" width="960" playsinline autoplay muted>
+            <video id="vid-${uid}" width="960" playsinline muted>
               <source src="${videoSrc}" type="video/mp4">
               Your browser does not support video playback.
             </video>
@@ -455,6 +456,12 @@ function makeVideoQuestionTrial({
 
           // If correct, show success message and play right audio for 1.5s before advancing
           if (isCorrect) {
+            // Hide retry banner if visible
+            const retryBanner = document.querySelector(`.retry-banner`);
+            if (retryBanner) {
+              retryBanner.style.display = 'none';
+            }
+
             const successBanner = document.getElementById(`success-banner-${uid}`);
             if (audioRight) {
               audioRight.play().catch(() => {
@@ -482,11 +489,16 @@ function makeVideoQuestionTrial({
       }, 4500);
 
       // Delay video playback if retry - wait 4 seconds before restarting video
-      if (window._currentRetryState && audioWrong) {
+      // (unless replay is disabled, like for coin questions)
+      if (window._currentRetryState && disableReplay) {
+        // Retry with replay disabled - don't play video
+      } else if (window._currentRetryState && audioWrong) {
+        // Retry with replay enabled - wait 4 seconds before playing
         setTimeout(() => {
           playAll();
         }, 4000);
       } else {
+        // First load - play immediately
         playAll();
       }
 
@@ -641,6 +653,7 @@ const jane_coins_loop = makeRetryLoop(
     phaseName: 'comp_coins_jane',
     isRetry,
     coinMode: true,
+    disableReplay: true,
     correctFn: ({ selectedCoin }) => selectedCoin === COINS_HIGH,
     onFinish: (data) => {
       data.response_coins_jane = data.selected_coin;
@@ -661,6 +674,7 @@ const flora_coins_loop = makeRetryLoop(
     phaseName: 'comp_coins_flora',
     isRetry,
     coinMode: true,
+    disableReplay: true,
     correctFn: ({ selectedCoin }) => selectedCoin === COINS_LOW,
     onFinish: (data) => {
       data.response_coins_flora = data.selected_coin;
@@ -794,6 +808,14 @@ const dv_morality_openended = {
       document.removeEventListener('click', unmute);
     };
     document.addEventListener('click', unmute, { once: true });
+
+    // Play audio after video ends
+    v.addEventListener('ended', () => {
+      const audio = new Audio(`${GITHUB_BASE_URL}audio/free_instructions.mp3`);
+      audio.play().catch(() => {
+        // Audio play failed, no-op
+      });
+    }, { once: true });
   },
 };
 
@@ -883,6 +905,18 @@ const dv_help_how = {
     placeholder: 'Type your ideas here…', rows: 5, required: false,
   }],
   data: { phase: 'dv_help_how' },
+  on_load: function () {
+    const v = document.getElementById('vid-help-how');
+    if (!v) return;
+
+    // Play audio after video ends
+    v.addEventListener('ended', () => {
+      const audio = new Audio(`${GITHUB_BASE_URL}audio/free_instructions.mp3`);
+      audio.play().catch(() => {
+        // Audio play failed, no-op
+      });
+    }, { once: true });
+  },
 };
 
 const dv_help_block = { timeline: [dv_help_rating, dv_help_how] };
