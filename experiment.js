@@ -215,7 +215,10 @@ async function preloadVideos(videoUrls, onProgress) {
   }
 }
 
-/* COMMENTED OUT - video consent for now
+
+const videoConfig = { type: chsRecord.VideoConfigPlugin };
+
+
 const video_consent = {
   type: chsRecord.VideoConsentPlugin,
   PIName: 'Vivian Liu',
@@ -225,10 +228,15 @@ const video_consent = {
   procedures: 'Your child will be shown videos of lots of different people.',
   purpose: 'What do children think about the reasons behind why people get paid differently?',
 };
-*/
 
-// const startRec = { type: chsRecord.StartRecordPlugin };
-// const stopRec = { type: chsRecord.StopRecordPlugin };
+const startRec = { type: chsRecord.StartRecordPlugin };
+const stopRec = {
+  type: chsRecord.StopRecordPlugin,
+  wait_for_upload_message:
+    "<p style='color:red;'>Please wait while we upload your video.</p>",
+};
+
+const exitSurvey = { type: chsSurvey.ExitSurveyPlugin };
 
 
 // ============================================================
@@ -1242,7 +1250,7 @@ const end_screen = {
   data: { phase: 'end' },
 };
 
-// const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
+const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
 
 // ============================================================
 // PRELOADING SCREEN
@@ -1309,9 +1317,9 @@ const preloading_screen = {
 // TIMELINE
 // ============================================================
 const timeline = [
-  // video_config,
-  // video_consent,
-  // startRec,
+  videoConfig,
+  video_consent,
+  startRec,
   preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
@@ -1347,8 +1355,8 @@ const timeline = [
   ...eqgen_random_trials,
 
   end_screen,
-  //stopRec,
-  //exit_survey,
+  stopRec,
+  exit_survey,
 ];
 
 jsPsych.run(timeline);
