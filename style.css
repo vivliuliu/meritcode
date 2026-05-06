@@ -34,6 +34,19 @@ body {
   text-align: center;
 }
 
+/* ── Success banner ──────────────────────────────────────── */
+.success-banner {
+  background: #e8f5e9;
+  border: 2px solid #81c784;
+  border-radius: 10px;
+  color: #2e7d32;
+  font-weight: 700;
+  font-size: 1em;
+  padding: 12px 20px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
 /* ═══════════════════════════════════════════════════════════
    VIDEO QUESTION LAYOUT
    ═══════════════════════════════════════════════════════════ */

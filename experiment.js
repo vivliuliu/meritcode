@@ -42,6 +42,9 @@ const DEV_CONDITION = 'merit'; // ← DEV ONLY: set to null to re-enable random 
 const condition = DEV_CONDITION ?? jsPsych.randomization.sampleWithoutReplacement(CONDITIONS, 1)[0];
 jsPsych.data.addProperties({ condition });
 
+// ── Global retry state tracker ─────────────────────────────────
+window._currentRetryState = false;
+
 // ── Character names & coin values ───────────────────────────
 const CHAR_HIGH = 'Jane';
 const CHAR_LOW = 'Flora';
@@ -269,9 +272,11 @@ function makeVideoQuestionTrial({
     button_html: function () { return `<button id="jspsych-hidden-btn-${uid}" style="display:none">.</button>`; },
 
     stimulus: function () {
-      const retryBanner = isRetry
+      // Check global retry state that's updated by the loop
+      const currentIsRetry = window._currentRetryState ?? isRetry ?? false;
+      const retryBanner = currentIsRetry
         ? `<div class="retry-banner">
-             ❌ That's not quite right — let's watch the video again and try again!
+             Hmm, I'm not sure that's right. Can you try again?
            </div>`
         : '';
 
@@ -292,7 +297,7 @@ function makeVideoQuestionTrial({
           const pictureName = pictureMap ? pictureMap[c] : null;
           if (pictureName) {
             return `<button class="choice-btn" data-index="${i}">
-                      <img src="pictures/${pictureName}.png" alt="${c}" class="choice-picture">
+                      <img src="${GITHUB_BASE_URL}pictures/${pictureName}.png" alt="${c}" class="choice-picture">
                       <span>${c}</span>
                     </button>`;
           } else {
@@ -306,6 +311,15 @@ function makeVideoQuestionTrial({
 
       return `
         ${retryBanner}
+        <audio id="audio-wrong-${uid}" style="display: none;">
+          <source src="${GITHUB_BASE_URL}audio/comp_wrong.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="audio-right-${uid}" style="display: none;">
+          <source src="${GITHUB_BASE_URL}audio/comp_right.mp3" type="audio/mpeg">
+        </audio>
+        <div id="success-banner-${uid}" class="success-banner" style="display: none;">
+          That's right!
+        </div>
         <div class="video-question-wrap">
 
           <div class="video-container">
@@ -331,8 +345,17 @@ function makeVideoQuestionTrial({
       const submit = document.getElementById(`submit-${uid}`);
       const hidden = document.getElementById(`jspsych-hidden-btn-${uid}`);
       const replay = document.getElementById(`replay-${uid}`);
+      const audioWrong = document.getElementById(`audio-wrong-${uid}`);
+      const audioRight = document.getElementById(`audio-right-${uid}`);
       window[`_sel_idx_${uid}`] = null;
       window[`_sel_coin_${uid}`] = null;
+
+      // Play wrong audio if this is a retry
+      if (window._currentRetryState && audioWrong) {
+        audioWrong.play().catch(() => {
+          // Audio autoplay failed, no-op
+        });
+      }
 
       const revealAnswers = () => {
         if (!area) return;
@@ -420,7 +443,35 @@ function makeVideoQuestionTrial({
 
       if (submit) {
         submit.addEventListener('click', () => {
-          if (hidden) hidden.click();
+          // Check if answer is correct (for showing success message)
+          let isCorrect = false;
+          if (coinMode) {
+            const selectedCoin = window[`_sel_coin_${uid}`];
+            if (correctFn) isCorrect = correctFn({ selectedCoin });
+          } else {
+            const selectedIndex = window[`_sel_idx_${uid}`];
+            if (correctFn && selectedIndex !== null) isCorrect = correctFn({ selectedIndex });
+          }
+
+          // If correct, show success message and play right audio for 1.5s before advancing
+          if (isCorrect) {
+            const successBanner = document.getElementById(`success-banner-${uid}`);
+            if (audioRight) {
+              audioRight.play().catch(() => {
+                // Audio autoplay failed, no-op
+              });
+            }
+            if (successBanner) {
+              successBanner.style.display = 'block';
+              setTimeout(() => {
+                if (hidden) hidden.click();
+              }, 1500);
+            } else {
+              if (hidden) hidden.click();
+            }
+          } else {
+            if (hidden) hidden.click();
+          }
         });
       }
 
@@ -430,7 +481,14 @@ function makeVideoQuestionTrial({
         }
       }, 4500);
 
-      playAll();
+      // Delay video playback if retry - wait 4 seconds before restarting video
+      if (window._currentRetryState && audioWrong) {
+        setTimeout(() => {
+          playAll();
+        }, 4000);
+      } else {
+        playAll();
+      }
 
       // Unmute after first user gesture so browser autoplay policy is satisfied.
       if (v) {
@@ -465,6 +523,7 @@ function makeRetryLoop(trialFactory, isCorrect) {
     _attempts: 0,
     get timeline() {
       this._attempts++;
+      window._currentRetryState = this._retry;
       return [trialFactory(this._retry)];
     },
     loop_function: function (data) {
@@ -472,9 +531,12 @@ function makeRetryLoop(trialFactory, isCorrect) {
       if (isCorrect(last)) {
         last.attempts = loop._attempts;
         loop._retry = false;
+        window._currentRetryState = false;
         return false;
       }
+      console.log('RETRY TRIGGERED - isRetry should be true on next trial', last);
       loop._retry = true;
+      window._currentRetryState = true; // Set global state for stimulus to check
       return true;
     },
   };
