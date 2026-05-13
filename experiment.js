@@ -70,6 +70,7 @@ window._currentRetryState = false;
 // ── Character names & coin values ───────────────────────────
 const CHAR_HIGH = gender === 'G' ? 'Jane' : 'James';
 const CHAR_LOW = gender === 'G' ? 'Flora' : 'Fred';
+const CHAR_LOW_PRONOUN = gender === 'G' ? 'she' : 'he';
 const COINS_HIGH = 10;
 const COINS_LOW = 5;
 
@@ -722,15 +723,15 @@ const COUNTRY_SECOND = COUNTRY_NAMES[jobType].second;
 const zazz_check_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
     videoSrc: VIDEOS.intro,
-    question: `What do people living in <strong>Zazz</strong> care about?`,
+    question: `What do people living in <strong>${COUNTRY_FIRST}</strong> care about?`,
     choices: ZAZZ_OPTIONS,
     pictureMap: PICTURE_MAPS.zazz,
     phaseName: 'comp_zazz',
     isRetry,
-    correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === 'Basketball',
+    correctFn: ({ selectedIndex }) => selectedIndex === 0,
     onFinish: (data) => {
       data.response_zazz = ZAZZ_OPTIONS[data.selected_index] ?? null;
-      data.correct = data.response_zazz === 'Basketball';
+      data.correct = data.response_zazz === ZAZZ_OPTIONS[0];
     },
   }),
   (data) => data.correct === true
@@ -739,12 +740,12 @@ const zazz_check_loop = makeRetryLoop(
 const zazz_check_loop2 = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
     videoSrc: conditionVid('country_2', false),
-    question: `What do people living in <strong>Gorp</strong> care about?`,
+    question: `What do people living in <strong>${COUNTRY_SECOND}</strong> care about?`,
     choices: ZAZZ_OPTIONS,
     pictureMap: PICTURE_MAPS.zazz,
     phaseName: 'comp_zazz_country2',
     isRetry,
-    correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === ZAZZ_OPTIONS[1],
+    correctFn: ({ selectedIndex }) => selectedIndex === 1,
     onFinish: (data) => {
       data.response_zazz_country2 = ZAZZ_OPTIONS[data.selected_index] ?? null;
       data.correct = data.response_zazz_country2 === ZAZZ_OPTIONS[1];
@@ -872,7 +873,7 @@ const mc_works_loop = makeRetryLoop(
 const MORALITY_OPTIONS = ['Very not ok', 'A little not ok', 'A little ok', 'Very ok'];
 
 const dv_morality_rating = makeVideoQuestionTrial({
-  videoSrc: gsVid('moral', true),
+  videoSrc: conditionVid('moral', true),
   question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
               <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
               earns <strong>${COINS_LOW} coins</strong>?`,
@@ -889,9 +890,26 @@ const dv_morality_rating = makeVideoQuestionTrial({
 // ============================================================
 // 10. DV: Morality open-ended
 // ============================================================
+
+// Helper: build video + question preamble for jsPsychSurveyText trials
+function buildVideoPreamble(src, idSuffix, questionText) {
+  return `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="vid-${idSuffix}" width="960" playsinline autoplay>
+          <source src="${src}" type="video/mp4">
+        </video>
+        <button class="replay-btn" onclick="
+          const v=document.getElementById('vid-${idSuffix}');
+          v.currentTime=0;v.play();">↺ Replay video</button>
+      </div>
+      <div class="question-text">${questionText}</div>
+    </div>`;
+}
+
 const dv_morality_openended = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(gsVid('moral2', true), 'moral-oe',
+  preamble: buildVideoPreamble(conditionVid('moral2', true), 'moral-oe',
     `Can you tell me why you think that?`) +
     `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
   questions: [{
@@ -930,22 +948,6 @@ const dv_morality_openended = {
   },
 };
 
-// Helper: build video + question preamble for jsPsychSurveyText trials
-function buildVideoPreamble(src, idSuffix, questionText) {
-  return `
-    <div class="video-question-wrap">
-      <div class="video-container">
-        <video id="vid-${idSuffix}" width="960" playsinline autoplay>
-          <source src="${src}" type="video/mp4">
-        </video>
-        <button class="replay-btn" onclick="
-          const v=document.getElementById('vid-${idSuffix}');
-          v.currentTime=0;v.play();">↺ Replay video</button>
-      </div>
-      <div class="question-text">${questionText}</div>
-    </div>`;
-}
-
 
 // ============================================================
 // 11.  RANDOMIZED DVs  (charaboth video, one per page)
@@ -955,7 +957,7 @@ function buildVideoPreamble(src, idSuffix, questionText) {
 const RESOURCE_OPTIONS = ['Keep it the same', 'Change it'];
 
 const dv_resource_choice = makeVideoQuestionTrial({
-  videoSrc: gsVid('resource', true),
+  videoSrc: conditionVid('resource', true),
   question: `Imagine you could decide how many coins <strong>${CHAR_HIGH}</strong>
               and <strong>${CHAR_LOW}</strong> get paid. Would you keep it the same
               (where ${CHAR_HIGH} gets more), or would you change it?`,
@@ -972,8 +974,8 @@ const CHANGE_OPTIONS = [`${CHAR_HIGH} gets more`, `${CHAR_LOW} gets more`, 'They
 
 const dv_resource_followup = {
   timeline: [makeVideoQuestionTrial({
-    videoSrc: gsVid('resource2', true),
-    question: `Would you have Jane get more, Flora get more, or have them get the same amount?`,
+    videoSrc: conditionVid('resource2', true),
+    question: `Would you have ${CHAR_HIGH} get more, ${CHAR_LOW} get more, or have them get the same amount?`,
     choices: CHANGE_OPTIONS,
     pictureMap: PICTURE_MAPS.characters,
     phaseName: 'dv_resource_followup',
@@ -994,7 +996,7 @@ const dv_resource_block = { timeline: [dv_resource_choice, dv_resource_followup]
 const HELP_OPTIONS = ['Yes', 'No'];
 
 const dv_help_rating = makeVideoQuestionTrial({
-  videoSrc: gsVid('help', true),
+  videoSrc: conditionVid('help', true),
   question: `Do you think people like <strong>${CHAR_HIGH}</strong>, who have more coins,
               should help people like <strong>${CHAR_LOW}</strong>, who have less coins?`,
   choices: HELP_OPTIONS,
@@ -1008,7 +1010,7 @@ const dv_help_rating = makeVideoQuestionTrial({
 
 const dv_help_how = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(gsVid('help2', true), 'help-how',
+  preamble: buildVideoPreamble(conditionVid('help2', true), 'help-how',
     `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`) +
     `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
   questions: [{
@@ -1036,7 +1038,7 @@ const dv_help_block = { timeline: [dv_help_rating, dv_help_how] };
 const LIKE_OPTIONS = ['Not at all', 'A small amount', 'A medium amount', 'A large amount'];
 
 const dv_like_jane = makeVideoQuestionTrial({
-  videoSrc: gsVid('likeA', true),
+  videoSrc: conditionVid('likeA', true),
   question: `How much do you like <strong>${CHAR_HIGH}</strong>?`,
   choices: LIKE_OPTIONS,
   pictureMap: PICTURE_MAPS.like,
@@ -1046,7 +1048,7 @@ const dv_like_jane = makeVideoQuestionTrial({
 });
 
 const dv_like_flora = makeVideoQuestionTrial({
-  videoSrc: gsVid('likeB', true),
+  videoSrc: conditionVid('likeB', true),
   question: `How much do you like <strong>${CHAR_LOW}</strong>?`,
   choices: LIKE_OPTIONS,
   pictureMap: PICTURE_MAPS.like,
@@ -1076,8 +1078,8 @@ const SOLUTIONS = [
   },
   {
     key: 'need',
-    goodbad: `Someone said maybe ${CHAR_LOW} should just not buy what she wants. What do you think?`,
-    easyhard: `How hard do you think it is for ${CHAR_LOW} to just not buy what she wants?`,
+    goodbad: `Someone said maybe ${CHAR_LOW} should just not buy what ${CHAR_LOW_PRONOUN} wants. What do you think?`,
+    easyhard: `How hard do you think it is for ${CHAR_LOW} to just not buy what ${CHAR_LOW_PRONOUN} wants?`,
   },
   {
     key: 'equal',
@@ -1105,13 +1107,13 @@ if (treatmentCondition === 'value') {
     },
     {
       key: 'move',
-      goodbad: `Someone said maybe ${CHAR_LOW} should move to Zazz, where they care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to move to Zazz?`,
+      goodbad: `Someone said maybe ${CHAR_LOW} should move to ${COUNTRY_FIRST}, where they care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to move to ${COUNTRY_FIRST}?`,
     },
     {
       key: 'society',
-      goodbad: `Someone said maybe ${CHAR_LOW} should make people living in Gorp care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to make people in Gorp care about ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
+      goodbad: `Someone said maybe ${CHAR_LOW} should make people living in ${COUNTRY_SECOND} care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to make people in ${COUNTRY_SECOND} care about ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
     }
   );
 }
@@ -1129,7 +1131,8 @@ const sol_intro = {
           <source src="${sharedVid('sol_intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
-      </div>Press Continue to let us know if these are good or bad ideas!</div>
+      </div>
+      <div class="question-text">Press Continue to let us know if these are good or bad ideas!</div>
     </div>`,
   choices: ['Continue →'],
   data: { phase: 'sol_intro' },
@@ -1154,9 +1157,7 @@ const sol_intro = {
   },
 };
 
-// 13. Free response (removed)
-
-// 14. Good/Bad — one trial per solution
+// 13. Good/Bad — one trial per solution
 const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
     videoSrc: solVid(s.key),
@@ -1170,7 +1171,7 @@ const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
   })
 );
 
-// 14. Easy/Hard — one trial per solution
+// 14. Easy/Hard intro
 const soldif_intro = {
   type: jsPsychHtmlButtonResponse,
   stimulus: `
@@ -1206,6 +1207,7 @@ const soldif_intro = {
   },
 };
 
+// 14. Easy/Hard — one trial per solution
 const dv_solutions_easyhard_trials = SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
     videoSrc: solidifVid(s.key),
