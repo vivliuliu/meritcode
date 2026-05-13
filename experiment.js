@@ -37,53 +37,111 @@ const jsPsych = initJsPsych({
   },
 });
 
-const CONDITIONS = ['merit', 'value', 'control'];
-const DEV_CONDITION = 'merit'; // ← DEV ONLY: set to null to re-enable random assignment
-const condition = DEV_CONDITION ?? jsPsych.randomization.sampleWithoutReplacement(CONDITIONS, 1)[0];
-jsPsych.data.addProperties({ condition });
+// ── Gender & Job Type Assignment ───────────────────────────
+let genderRaw = window.chs?.child?.attributes?.gender || 'f';  // 'm', 'f', 'o'
+let gender = (genderRaw === 'm') ? 'B' : 'G';  // 'm'=boy, 'f'=girl, 'o'=girl
+const DEV_CONDITION_ID = null;  // Set to 'GS', 'BW', etc. for testing; null for random
+let jobType = ['S', 'W', 'A'][Math.floor(Math.random() * 3)];
+let conditionId = gender + jobType;
+
+// Dev override for condition ID
+if (DEV_CONDITION_ID) {
+  conditionId = DEV_CONDITION_ID;
+  gender = conditionId[0];
+  jobType = conditionId[1];
+}
+
+// ── Treatment conditions (merit/value/control) ──────────────
+const TREATMENTS = ['merit', 'value', 'control'];
+const DEV_TREATMENT = null;  // Set to 'merit', 'value', 'control' for testing; null for random
+const treatmentCondition = DEV_TREATMENT ?? jsPsych.randomization.sampleWithoutReplacement(TREATMENTS, 1)[0];
+
+// Mapping for condition folder names
+const CONDITION_FOLDER_MAP = {
+  'GS': '1_GS', 'GW': '2_GW', 'GA': '3_GA',
+  'BS': '4_BS', 'BW': '5_BW', 'BA': '6_BA'
+};
+
+jsPsych.data.addProperties({ gender, jobType, conditionId, treatmentCondition });
 
 // ── Global retry state tracker ─────────────────────────────────
 window._currentRetryState = false;
 
 // ── Character names & coin values ───────────────────────────
-const CHAR_HIGH = 'Jane';
-const CHAR_LOW = 'Flora';
+const CHAR_HIGH = gender === 'G' ? 'Jane' : 'James';
+const CHAR_LOW = gender === 'G' ? 'Flora' : 'Fred';
 const COINS_HIGH = 10;
 const COINS_LOW = 5;
 
 // ── Video path builder ───────────────────────────────────────
-const GITHUB_BASE_URL = 'https://raw.githubusercontent.com/vivliuliu/meritvid/main/';
-// Helper: adds condition suffix only if video has condition variants
-function gsVid(name, hasCondition = true) {
+const GITHUB_REPO_URL = 'https://raw.githubusercontent.com/vivliuliu/meritvid/main/';
+const GITHUB_BASE_URL = `${GITHUB_REPO_URL}videos/`;
+
+// Condition-specific videos (from condition folders: 1_GS, 2_GW, etc.)
+function conditionVid(name, hasCondition = true) {
+  const folder = CONDITION_FOLDER_MAP[conditionId];
   if (hasCondition) {
-    return `${GITHUB_BASE_URL}GS_${name}_${condition}.mp4`;
+    return `${GITHUB_BASE_URL}${folder}/${conditionId}_${name}_${treatmentCondition}.mp4`;
   }
-  return `${GITHUB_BASE_URL}GS_${name}.mp4`;
+  return `${GITHUB_BASE_URL}${folder}/${conditionId}_${name}.mp4`;
 }
 
+// Shared videos (from 0_Shared folder)
+function sharedVid(name) {
+  return `${GITHUB_BASE_URL}0_Shared/${name}.mp4`;
+}
+
+// Solution videos (shared, from 0_Shared folder)
 function solVid(name) {
   const cleanName = name.startsWith('sol_') ? name.slice(4) : name;
-  return `${GITHUB_BASE_URL}sol_${cleanName}.mp4`;
+  return `${GITHUB_BASE_URL}0_Shared/sol_${cleanName}.mp4`;
 }
 
+// Solution difficulty videos (shared, from 0_Shared folder)
 function solidifVid(name) {
   const cleanName = name.startsWith('soldif_') ? name.slice(7) : name;
-  return `${GITHUB_BASE_URL}soldif_${cleanName}.mp4`;
+  return `${GITHUB_BASE_URL}0_Shared/soldif_${cleanName}.mp4`;
+}
+
+// Audio files
+function audioUrl(file) {
+  return `${GITHUB_REPO_URL}audio/${file}`;
 }
 
 const VIDEOS = {
-  intro: gsVid('country_1', false),
-  chara1: gsVid('chara1', true),
-  chara2: gsVid('chara2', true),
-  comp_country: GITHUB_BASE_URL + 'GS_comp_country.mp4',
-  comp_coins: GITHUB_BASE_URL + 'GS_comp_coins.mp4',
-  comp_work: GITHUB_BASE_URL + 'GS_comp_work.mp4',
+  intro: conditionVid('country_1', false),
+  chara1: conditionVid('chara1', true),
+  chara2: conditionVid('chara2', true),
+  comp_country: conditionVid('comp_country', false),
+  comp_coins: conditionVid('comp_coins', false),
+  comp_work: conditionVid('comp_work', false),
 };
+
+// ── Picture helpers for dynamic character and job-type pictures ─────
+function getCharacterPictureMap() {
+  const highPic = gender === 'G' ? 'cJane' : 'cJames';
+  const lowPic = gender === 'G' ? 'cFlora' : 'cFred';
+  const bothPic = gender === 'G' ? 'cGBoth' : 'cBBoth';
+  return {
+    [CHAR_HIGH]: highPic,
+    [CHAR_LOW]: lowPic,
+    'Both': bothPic
+  };
+}
+
+function getJobTypePictureMap() {
+  const maps = {
+    'S': { 'Basketball': 'cBasketball', 'Soccer': 'cSoccer', 'Something Else': 'cElse' },
+    'W': { 'Sneakers': 'cSneaker', 'Coats': 'cCoats', 'Something Else': 'cElse' },
+    'A': { 'Books': 'cBooks', 'Paintings': 'cPaintings', 'Something Else': 'cElse' }
+  };
+  return maps[jobType];
+}
 
 // ── Picture mappings for answer choices ─────────────────────
 const PICTURE_MAPS = {
-  zazz: { 'Basketball': 'cBasketball', 'Baseball': 'cBaseball', 'Something Else': 'cElse' },
-  characters: { [CHAR_HIGH]: 'cJane', [CHAR_LOW]: 'cFlora', 'Both': 'cBoth' },
+  zazz: getJobTypePictureMap(),
+  characters: getCharacterPictureMap(),
   yesno: { 'Yes': 'cYes', 'No': 'cNo' },
   like: { 'Not at all': 'cLike1', 'A small amount': 'cLike2', 'A medium amount': 'cLike3', 'A large amount': 'cLike4' },
   morality: { 'Very not ok': 'cOk1', 'A little not ok': 'cOk2', 'A little ok': 'cOk3', 'Very ok': 'cOk4' },
@@ -96,69 +154,70 @@ const PICTURE_MAPS = {
 
 // ── Static videos (preload all conditions) ──────────────────
 const STATIC_VIDEOS = [
-  GITHUB_BASE_URL + 'genintro.mp4',
-  GITHUB_BASE_URL + 'GS_country_1.mp4',
-  GITHUB_BASE_URL + 'GS_comp_country.mp4',
-  GITHUB_BASE_URL + 'GS_comp_coins.mp4',
-  GITHUB_BASE_URL + 'GS_comp_work.mp4',
-  GITHUB_BASE_URL + 'sol_intro.mp4',
-  GITHUB_BASE_URL + 'soldif_intro.mp4',
-  GITHUB_BASE_URL + 'eq_intro.mp4',
-  GITHUB_BASE_URL + 'eq_rich.mp4',
-  GITHUB_BASE_URL + 'eq_poor.mp4',
-  GITHUB_BASE_URL + 'eqgen_intro.mp4',
-  GITHUB_BASE_URL + 'eqgen_1.mp4',
-  GITHUB_BASE_URL + 'eqgen_2.mp4',
-  GITHUB_BASE_URL + 'eqgen_3.mp4',
-  GITHUB_BASE_URL + 'eqgen_4.mp4',
-  GITHUB_BASE_URL + 'eq_toy1.mp4',
-  GITHUB_BASE_URL + 'eq_toy2.mp4',
-  GITHUB_BASE_URL + 'eq_clothes1.mp4',
-  GITHUB_BASE_URL + 'eq_clothes2.mp4',
-  GITHUB_BASE_URL + 'eq_house1.mp4',
-  GITHUB_BASE_URL + 'eq_house2.mp4',
-  GITHUB_BASE_URL + 'eq_vacay1.mp4',
-  GITHUB_BASE_URL + 'eq_vacay2.mp4',
+  sharedVid('gen_instructions'),
+  conditionVid('country_1', false),
+  conditionVid('comp_country', false),
+  conditionVid('comp_coins', false),
+  conditionVid('comp_work', false),
+  sharedVid('sol_intro'),
+  sharedVid('soldif_intro'),
+  sharedVid('eq_intro'),
+  sharedVid('eq_rich'),
+  sharedVid('eq_poor'),
+  sharedVid('eqgen_intro'),
+  sharedVid('eqgen_1'),
+  sharedVid('eqgen_2'),
+  sharedVid('eqgen_3'),
+  sharedVid('eqgen_4'),
+  sharedVid('eq_toy1'),
+  sharedVid('eq_toy2'),
+  sharedVid('eq_clothes1'),
+  sharedVid('eq_clothes2'),
+  sharedVid('eq_house1'),
+  sharedVid('eq_house2'),
+  sharedVid('eq_vacay1'),
+  sharedVid('eq_vacay2'),
+  sharedVid('gen_end'),
 ];
 
 // ── Condition-specific videos (loaded per condition) ────────
 function getConditionSpecificVideos() {
   const baseVideos = [
-    `${GITHUB_BASE_URL}GS_chara1_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_chara2_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_moral_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_resource_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_resource2_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_help_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_help2_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_likeA_${condition}.mp4`,
-    `${GITHUB_BASE_URL}GS_likeB_${condition}.mp4`,
-    `${GITHUB_BASE_URL}sol_work.mp4`,
-    `${GITHUB_BASE_URL}sol_need.mp4`,
-    `${GITHUB_BASE_URL}sol_equal.mp4`,
-    `${GITHUB_BASE_URL}sol_high.mp4`,
-    `${GITHUB_BASE_URL}sol_low.mp4`,
-    `${GITHUB_BASE_URL}soldif_work.mp4`,
-    `${GITHUB_BASE_URL}soldif_need.mp4`,
-    `${GITHUB_BASE_URL}soldif_equal.mp4`,
-    `${GITHUB_BASE_URL}soldif_high.mp4`,
-    `${GITHUB_BASE_URL}soldif_low.mp4`,
+    conditionVid('chara1', true),
+    conditionVid('chara2', true),
+    conditionVid('moral', true),
+    conditionVid('resource', true),
+    conditionVid('resource2', true),
+    conditionVid('help', true),
+    conditionVid('help2', true),
+    conditionVid('likeA', true),
+    conditionVid('likeB', true),
+    solVid('work'),
+    solVid('need'),
+    solVid('equal'),
+    solVid('high'),
+    solVid('low'),
+    solidifVid('work'),
+    solidifVid('need'),
+    solidifVid('equal'),
+    solidifVid('high'),
+    solidifVid('low'),
   ];
 
   // Condition-specific moral2
-  if (condition === 'merit' || condition === 'value') {
-    baseVideos.push(`${GITHUB_BASE_URL}GS_moral2_${condition}.mp4`);
+  if (treatmentCondition === 'merit' || treatmentCondition === 'value') {
+    baseVideos.push(conditionVid('moral2', true));
   }
 
-  // Value-condition specific videos
-  if (condition === 'value') {
-    baseVideos.push(GITHUB_BASE_URL + 'GS_country_2.mp4');
-    baseVideos.push(`${GITHUB_BASE_URL}sol_skill.mp4`);
-    baseVideos.push(`${GITHUB_BASE_URL}sol_move.mp4`);
-    baseVideos.push(`${GITHUB_BASE_URL}sol_society.mp4`);
-    baseVideos.push(`${GITHUB_BASE_URL}soldif_skill.mp4`);
-    baseVideos.push(`${GITHUB_BASE_URL}soldif_move.mp4`);
-    baseVideos.push(`${GITHUB_BASE_URL}soldif_society.mp4`);
+  // Treatment-specific videos
+  if (treatmentCondition === 'value') {
+    baseVideos.push(conditionVid('country_2', false));
+    baseVideos.push(solVid('skill'));
+    baseVideos.push(solVid('move'));
+    baseVideos.push(solVid('society'));
+    baseVideos.push(solidifVid('skill'));
+    baseVideos.push(solidifVid('move'));
+    baseVideos.push(solidifVid('society'));
   }
 
   return baseVideos;
@@ -321,10 +380,10 @@ function makeVideoQuestionTrial({
       return `
         ${retryBanner}
         <audio id="audio-wrong-${uid}" style="display: none;">
-          <source src="${GITHUB_BASE_URL}audio/comp_wrong.mp3" type="audio/mpeg">
+          <source src="${audioUrl('comp_wrong.mp3')}" type="audio/mpeg">
         </audio>
         <audio id="audio-right-${uid}" style="display: none;">
-          <source src="${GITHUB_BASE_URL}audio/comp_right.mp3" type="audio/mpeg">
+          <source src="${audioUrl('comp_right.mp3')}" type="audio/mpeg">
         </audio>
         <div id="success-banner-${uid}" class="success-banner" style="display: none;">
           That's right!
@@ -586,7 +645,7 @@ const general_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-genintro" width="960" playsinline autoplay muted>
-          <source src="${GITHUB_BASE_URL}genintro.mp4" type="video/mp4">
+          <source src="${sharedVid('gen_instructions')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -611,10 +670,54 @@ const general_intro = {
 };
 
 
+const general_instruction = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-gen_instructions" width="960" playsinline autoplay muted>
+          <source src="${sharedVid('gen_instructions')}" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="question-text">Click "Continue" when you are ready!</div>
+    </div>`,
+  choices: ['Continue →'],
+  data: { phase: 'gen_instructions' },
+  on_load: function () {
+    const v = document.getElementById('video-gen_instructions');
+    if (v) {
+      v.muted = true;
+      v.play().catch(() => {
+        v.controls = true;
+      });
+      const unmute = () => {
+        v.muted = false;
+        document.removeEventListener('click', unmute);
+      };
+      document.addEventListener('click', unmute, { once: true });
+    }
+  },
+};
+
 // ============================================================
 // 3.  INTRO → Comp check: What do people in Zazz care about?
 // ============================================================
-const ZAZZ_OPTIONS = ['Basketball', 'Baseball', 'Something Else'];
+const JOB_TYPE_OPTIONS = {
+  'S': ['Basketball', 'Soccer', 'Something Else'],
+  'W': ['Sneakers', 'Coats', 'Something Else'],
+  'A': ['Books', 'Paintings', 'Something Else']
+};
+const ZAZZ_OPTIONS = JOB_TYPE_OPTIONS[jobType];
+
+// Country names by job type
+const COUNTRY_NAMES = {
+  'S': { first: 'Zazz', second: 'Gorp' },
+  'W': { first: 'Flurp', second: 'Dax' },
+  'A': { first: 'Gorp', second: 'Tez' }
+};
+const COUNTRY_FIRST = COUNTRY_NAMES[jobType].first;
+const COUNTRY_SECOND = COUNTRY_NAMES[jobType].second;
 
 const zazz_check_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
@@ -635,16 +738,16 @@ const zazz_check_loop = makeRetryLoop(
 
 const zazz_check_loop2 = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: GITHUB_BASE_URL + 'GS_country_2.mp4',
+    videoSrc: conditionVid('country_2', false),
     question: `What do people living in <strong>Gorp</strong> care about?`,
     choices: ZAZZ_OPTIONS,
     pictureMap: PICTURE_MAPS.zazz,
     phaseName: 'comp_zazz_country2',
     isRetry,
-    correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === 'Baseball',
+    correctFn: ({ selectedIndex }) => ZAZZ_OPTIONS[selectedIndex] === ZAZZ_OPTIONS[1],
     onFinish: (data) => {
       data.response_zazz_country2 = ZAZZ_OPTIONS[data.selected_index] ?? null;
-      data.correct = data.response_zazz_country2 === 'Baseball';
+      data.correct = data.response_zazz_country2 === ZAZZ_OPTIONS[1];
     },
   }),
   (data) => data.correct === true
@@ -661,7 +764,7 @@ const jane_coins_loop = makeRetryLoop(
     phaseName: 'comp_coins_jane',
     isRetry,
     coinMode: true,
-    disableReplay: true,
+    disableReplay: false,
     correctFn: ({ selectedCoin }) => selectedCoin === COINS_HIGH,
     onFinish: (data) => {
       data.response_coins_jane = data.selected_coin;
@@ -682,7 +785,7 @@ const flora_coins_loop = makeRetryLoop(
     phaseName: 'comp_coins_flora',
     isRetry,
     coinMode: true,
-    disableReplay: true,
+    disableReplay: false,
     correctFn: ({ selectedCoin }) => selectedCoin === COINS_LOW,
     onFinish: (data) => {
       data.response_coins_flora = data.selected_coin;
@@ -702,19 +805,19 @@ const MC_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Both'];
 const mc_lives_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
     videoSrc: VIDEOS.comp_country,
-    question: `Who lives in the country that loves basketball?`,
+    question: `Who lives in the country that loves ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
     choices: MC_OPTIONS,
     pictureMap: PICTURE_MAPS.characters,
     phaseName: 'comp_who_lives',
     isRetry,
     correctFn: ({ selectedIndex }) => {
       const selected = MC_OPTIONS[selectedIndex];
-      const expected = (condition === 'value') ? CHAR_HIGH : 'Both';
+      const expected = (treatmentCondition === 'value') ? CHAR_HIGH : 'Both';
       return selected === expected;
     },
     onFinish: (data) => {
       data.response = MC_OPTIONS[data.selected_index] ?? null;
-      const expected = (condition === 'value') ? CHAR_HIGH : 'Both';
+      const expected = (treatmentCondition === 'value') ? CHAR_HIGH : 'Both';
       data.correct = data.response === expected;
     },
   }),
@@ -740,10 +843,10 @@ const mc_earns_loop = makeRetryLoop(
 );
 
 // Who works hard?
-//   merit   → Jane only  (CHAR_HIGH)
+//   merit   → Jane/James only  (CHAR_HIGH)
 //   value   → Both work hard
 //   control → Both work hard
-const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, value: 'Both', control: 'Both' }[condition];
+const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, value: 'Both', control: 'Both' }[treatmentCondition];
 
 const mc_works_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
@@ -819,7 +922,7 @@ const dv_morality_openended = {
 
     // Play audio after video ends
     v.addEventListener('ended', () => {
-      const audio = new Audio(`${GITHUB_BASE_URL}audio/free_instructions.mp3`);
+      const audio = new Audio(audioUrl('free_instructions.mp3'));
       audio.play().catch(() => {
         // Audio play failed, no-op
       });
@@ -919,7 +1022,7 @@ const dv_help_how = {
 
     // Play audio after video ends
     v.addEventListener('ended', () => {
-      const audio = new Audio(`${GITHUB_BASE_URL}audio/free_instructions.mp3`);
+      const audio = new Audio(audioUrl('free_instructions.mp3'));
       audio.play().catch(() => {
         // Audio play failed, no-op
       });
@@ -993,22 +1096,22 @@ const SOLUTIONS = [
   },
 ];
 
-if (condition === 'value') {
+if (treatmentCondition === 'value') {
   SOLUTIONS.push(
     {
       key: 'skill',
-      goodbad: `Someone said maybe ${CHAR_LOW} should learn to play baseball. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to learn baseball?`,
+      goodbad: `Someone said maybe ${CHAR_LOW} should learn to play ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to learn ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
     },
     {
       key: 'move',
-      goodbad: `Someone said maybe ${CHAR_LOW} should move to Zazz, where they care about basketball. What do you think?`,
+      goodbad: `Someone said maybe ${CHAR_LOW} should move to Zazz, where they care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
       easyhard: `How hard is it for ${CHAR_LOW} to move to Zazz?`,
     },
     {
       key: 'society',
-      goodbad: `Someone said maybe ${CHAR_LOW} should make people living in Gorp care about basketball. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to make people in Gorp care about basketball?`,
+      goodbad: `Someone said maybe ${CHAR_LOW} should make people living in Gorp care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
+      easyhard: `How hard is it for ${CHAR_LOW} to make people in Gorp care about ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
     }
   );
 }
@@ -1023,7 +1126,7 @@ const sol_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-sol-intro" width="960" playsinline autoplay>
-          <source src="${GITHUB_BASE_URL}sol_intro.mp4" type="video/mp4">
+          <source src="${sharedVid('sol_intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>Press Continue to let us know if these are good or bad ideas!</div>
@@ -1074,7 +1177,7 @@ const soldif_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-soldif" width="960" playsinline autoplay>
-          <source src="${GITHUB_BASE_URL}soldif_intro.mp4" type="video/mp4">
+          <source src="${sharedVid('soldif_intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -1129,7 +1232,7 @@ const eq_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-eq-intro" width="960" playsinline autoplay>
-          <source src="${GITHUB_BASE_URL}eq_intro.mp4" type="video/mp4">
+          <source src="${sharedVid('eq_intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -1157,7 +1260,7 @@ const eq_intro = {
 };
 
 const eq_rich = makeVideoQuestionTrial({
-  videoSrc: GITHUB_BASE_URL + 'eq_rich.mp4',
+  videoSrc: sharedVid('eq_rich'),
   question: 'How many rich people are in your town?',
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
@@ -1167,7 +1270,7 @@ const eq_rich = makeVideoQuestionTrial({
 });
 
 const eq_poor = makeVideoQuestionTrial({
-  videoSrc: GITHUB_BASE_URL + 'eq_poor.mp4',
+  videoSrc: sharedVid('eq_poor'),
   question: 'How many poor people are in your town?',
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
@@ -1179,7 +1282,7 @@ const eq_poor = makeVideoQuestionTrial({
 const eq_everyday_videos = ['eq_toy1', 'eq_toy2', 'eq_clothes1', 'eq_clothes2', 'eq_house1', 'eq_house2', 'eq_vacay1', 'eq_vacay2'];
 const eq_everyday_random_trials = jsPsych.randomization.shuffle(eq_everyday_videos.map((key) =>
   makeVideoQuestionTrial({
-    videoSrc: GITHUB_BASE_URL + `${key}.mp4`,
+    videoSrc: sharedVid(key),
     question: 'How many kids like this are in your town?',
     choices: EQ_COUNT_OPTIONS,
     pictureMap: PICTURE_MAPS.eqCount,
@@ -1195,7 +1298,7 @@ const eqgen_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-eqgen-intro" width="960" playsinline autoplay>
-          <source src="${GITHUB_BASE_URL}eqgen_intro.mp4" type="video/mp4">
+          <source src="${sharedVid('eqgen_intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -1225,7 +1328,7 @@ const eqgen_intro = {
 const eqgen_video_keys = ['eqgen_1', 'eqgen_2', 'eqgen_3', 'eqgen_4'];
 const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((key) =>
   makeVideoQuestionTrial({
-    videoSrc: GITHUB_BASE_URL + `${key}.mp4`,
+    videoSrc: sharedVid(key),
     question: 'How true is this?',
     choices: EQGEN_OPTIONS,
     pictureMap: PICTURE_MAPS.eqgen,
@@ -1238,6 +1341,39 @@ const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((
 // ============================================================
 // 15.  END SCREEN
 // ============================================================
+
+const general_end = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-gen_end" width="960" playsinline autoplay muted>
+          <source src="${sharedVid('gen_end')}" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="question-text">Click "Continue" when you are ready!</div>
+    </div>`,
+  choices: ['Continue →'],
+  data: { phase: 'gen_end' },
+  on_load: function () {
+    const v = document.getElementById('video-gen_end');
+    if (v) {
+      v.muted = true;
+      v.play().catch(() => {
+        v.controls = true;
+      });
+      const unmute = () => {
+        v.muted = false;
+        document.removeEventListener('click', unmute);
+      };
+      document.addEventListener('click', unmute, { once: true });
+    }
+  },
+};
+
+
+
 const end_screen = {
   type: jsPsychHtmlButtonResponse,
   stimulus: `
@@ -1323,10 +1459,11 @@ const timeline = [
   preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
+  general_instruction,
 
   // ── Comp checks ──────────────────────────────────────────
   zazz_check_loop,       // intro video  → Zazz question
-  ...(condition === 'value' ? [zazz_check_loop2] : []),
+  ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
   jane_coins_loop,       // chara1 video → Jane's coins
   flora_coins_loop,      // chara2 video → Flora's coins
   mc_lives_loop,         // charaboth    → who lives there
@@ -1354,6 +1491,9 @@ const timeline = [
   eqgen_intro,
   ...eqgen_random_trials,
 
+  // ── End ───────────────────────────────────────────────
+
+  general_end,
   end_screen,
   stopRec,
   exit_survey,
