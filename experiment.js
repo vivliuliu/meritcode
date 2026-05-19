@@ -92,15 +92,35 @@ function sharedVid(name) {
   return `${GITHUB_BASE_URL}0_Shared/${name}.mp4`;
 }
 
-// Solution videos (shared, from 0_Shared folder)
+// Solution video key categories:
+//   SOL_GENDER_KEYS      -> prefixed by gender only (G_ / B_)
+//   SOL_CONDITION_KEYS   -> prefixed by gender x jobType (GS_ / GW_ / BA_ / etc.)
+const SOL_GENDER_KEYS = new Set(["intro", "need", "equal", "high", "low"]);
+const SOL_CONDITION_KEYS = new Set(["work", "skill", "move", "society"]);
+
+// Solution videos (from 0_Shared folder)
 function solVid(name) {
-  const cleanName = name.startsWith('sol_') ? name.slice(4) : name;
+  const cleanName = name.startsWith("sol_") ? name.slice(4) : name;
+  if (SOL_CONDITION_KEYS.has(cleanName)) {
+    const folder = CONDITION_FOLDER_MAP[conditionId];
+    return `${GITHUB_BASE_URL}${folder}/${conditionId}_sol_${cleanName}.mp4`;
+  }
+  if (SOL_GENDER_KEYS.has(cleanName)) {
+    return `${GITHUB_BASE_URL}0_Shared/${gender}_sol_${cleanName}.mp4`;
+  }
   return `${GITHUB_BASE_URL}0_Shared/sol_${cleanName}.mp4`;
 }
 
-// Solution difficulty videos (shared, from 0_Shared folder)
+// Solution difficulty videos (from 0_Shared folder) - same prefix logic.
 function solidifVid(name) {
-  const cleanName = name.startsWith('soldif_') ? name.slice(7) : name;
+  const cleanName = name.startsWith("soldif_") ? name.slice(7) : name;
+  if (SOL_CONDITION_KEYS.has(cleanName)) {
+    const folder = CONDITION_FOLDER_MAP[conditionId];
+    return `${GITHUB_BASE_URL}${folder}/${conditionId}_soldif_${cleanName}.mp4`;
+  }
+  if (SOL_GENDER_KEYS.has(cleanName)) {
+    return `${GITHUB_BASE_URL}0_Shared/${gender}_soldif_${cleanName}.mp4`;
+  }
   return `${GITHUB_BASE_URL}0_Shared/soldif_${cleanName}.mp4`;
 }
 
@@ -110,7 +130,7 @@ function audioUrl(file) {
 }
 
 const VIDEOS = {
-  intro: conditionVid('country_1', false),
+  intro: conditionVid('country1', false),
   chara1: conditionVid('chara1', true),
   chara2: conditionVid('chara2', true),
   comp_country: conditionVid('comp_country', false),
@@ -132,8 +152,8 @@ function getCharacterPictureMap() {
 
 function getJobTypePictureMap() {
   const maps = {
-    'S': { 'Basketball': 'cBasketball', 'Soccer': 'cSoccer', 'Something Else': 'cElse' },
-    'W': { 'Sneakers': 'cSneaker', 'Coats': 'cCoats', 'Something Else': 'cElse' },
+    'S': { 'Basketball': 'cBasketball', 'Baseball': 'cBaseball', 'Something Else': 'cElse' },
+    'W': { 'Sneakers': 'cSneakers', 'Coats': 'cCoats', 'Something Else': 'cElse' },
     'A': { 'Books': 'cBooks', 'Paintings': 'cPaintings', 'Something Else': 'cElse' }
   };
   return maps[jobType];
@@ -155,13 +175,14 @@ const PICTURE_MAPS = {
 
 // ── Static videos (preload all conditions) ──────────────────
 const STATIC_VIDEOS = [
+  sharedVid('gen_intro'),
   sharedVid('gen_instructions'),
-  conditionVid('country_1', false),
+  conditionVid('country1', false),
   conditionVid('comp_country', false),
   conditionVid('comp_coins', false),
   conditionVid('comp_work', false),
-  sharedVid('sol_intro'),
-  sharedVid('soldif_intro'),
+  solVid('intro'),
+  solidifVid('intro'),
   sharedVid('eq_intro'),
   sharedVid('eq_rich'),
   sharedVid('eq_poor'),
@@ -212,7 +233,7 @@ function getConditionSpecificVideos() {
 
   // Treatment-specific videos
   if (treatmentCondition === 'value') {
-    baseVideos.push(conditionVid('country_2', false));
+    baseVideos.push(conditionVid('country2', false));
     baseVideos.push(solVid('skill'));
     baseVideos.push(solVid('move'));
     baseVideos.push(solVid('society'));
@@ -366,7 +387,7 @@ function makeVideoQuestionTrial({
           const pictureName = pictureMap ? pictureMap[c] : null;
           if (pictureName) {
             return `<button class="choice-btn" data-index="${i}">
-                      <img src="${GITHUB_BASE_URL}pictures/${pictureName}.png" alt="${c}" class="choice-picture">
+                      <img src="${GITHUB_REPO_URL}pictures/${pictureName}.png" alt="${c}" class="choice-picture">
                       <span>${c}</span>
                     </button>`;
           } else {
@@ -646,7 +667,7 @@ const general_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-genintro" width="960" playsinline autoplay muted>
-          <source src="${sharedVid('gen_instructions')}" type="video/mp4">
+          <source src="${sharedVid('gen_intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -705,7 +726,7 @@ const general_instruction = {
 // 3.  INTRO → Comp check: What do people in Zazz care about?
 // ============================================================
 const JOB_TYPE_OPTIONS = {
-  'S': ['Basketball', 'Soccer', 'Something Else'],
+  'S': ['Basketball', 'Baseball', 'Something Else'],
   'W': ['Sneakers', 'Coats', 'Something Else'],
   'A': ['Books', 'Paintings', 'Something Else']
 };
@@ -739,7 +760,7 @@ const zazz_check_loop = makeRetryLoop(
 
 const zazz_check_loop2 = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: conditionVid('country_2', false),
+    videoSrc: conditionVid('country2', false),
     question: `What do people living in <strong>${COUNTRY_SECOND}</strong> care about?`,
     choices: ZAZZ_OPTIONS,
     pictureMap: PICTURE_MAPS.zazz,
@@ -1032,7 +1053,15 @@ const dv_help_how = {
   },
 };
 
-const dv_help_block = { timeline: [dv_help_rating, dv_help_how] };
+const dv_help_block = {
+  timeline: [dv_help_rating, {
+    timeline: [dv_help_how],
+    conditional_function: function () {
+      const prev = jsPsych.data.get().filter({ phase: 'dv_help_rating' }).last(1).values()[0];
+      return prev?.response_help === 'Yes';
+    },
+  }]
+};
 
 // ── 11c. Like ────────────────────────────────────────────────
 const LIKE_OPTIONS = ['Not at all', 'A small amount', 'A medium amount', 'A large amount'];
@@ -1128,7 +1157,7 @@ const sol_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-sol-intro" width="960" playsinline autoplay>
-          <source src="${sharedVid('sol_intro')}" type="video/mp4">
+          <source src="${solVid('intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -1178,7 +1207,7 @@ const soldif_intro = {
     <div class="video-question-wrap">
       <div class="video-container">
         <video id="video-soldif" width="960" playsinline autoplay>
-          <source src="${sharedVid('soldif_intro')}" type="video/mp4">
+          <source src="${solidifVid('intro')}" type="video/mp4">
           Your browser does not support video playback.
         </video>
       </div>
@@ -1391,6 +1420,32 @@ const end_screen = {
 const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
 
 // ============================================================
+// DEBRIEF
+// ============================================================
+const debrief = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="instruction-text">
+      <h2 style="text-align: center;"><strong>Thank you!</strong></h2>
+      <p>Thank you for participating in our study!</p>
+
+      <p>This research examines how children think about fairness, success, and inequality. We are interested in how children evaluate different reasons that can cause pay inequality.</p>
+
+      <p>In this study, participants saw slightly different versions of the stories so we can understand how different contexts shape children's thinking. For example, children could hear about pay inequality due to a difference in work ethic, what skills society values, or an ambiguous reason. By comparing children's responses across these scenarios, we can better understand how children reason about fairness and inequality.</p>
+
+      <p>There are many reasons a child may respond a certain way on any one question, and there are no right or wrong answers. Researchers look for patterns across many children and questions rather than focusing on a single response. It is also completely normal for children to answer inconsistently or not respond strongly during some parts of the study.</p>
+
+      <p>You will receive a $7 gift card within a week of participation through email after we confirm that your child is within the study age range and that the consent recording was completed.</p>
+
+      <p>To learn more about children's social development and fairness, you can visit the <a href="https://sites.brown.edu/mindmoralitylab/" target="_blank">Mind and Morality Lab</a>.</p>
+
+      <p>Thank you again for your participation!</p>
+    </div>`,
+  choices: ['Close'],
+  data: { phase: 'debrief' },
+};
+
+// ============================================================
 // PRELOADING SCREEN
 // ============================================================
 let preloadRetries = 0;
@@ -1455,9 +1510,9 @@ const preloading_screen = {
 // TIMELINE
 // ============================================================
 const timeline = [
-  videoConfig,
-  video_consent,
-  startRec,
+  // videoConfig,
+  // video_consent,
+  // startRec,
   preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
@@ -1497,8 +1552,9 @@ const timeline = [
 
   general_end,
   end_screen,
-  stopRec,
+  // stopRec,
   exit_survey,
+  debrief,
 ];
 
 jsPsych.run(timeline);
