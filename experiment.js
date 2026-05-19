@@ -655,7 +655,7 @@ const welcome = {
       <h2>Welcome to the study!</h2>
       <p>You will watch some short videos and answer questions about them.</p>
       <p>Please keep your <strong>sound on</strong> and read everything carefully.</p>
-      <p>The study takes approximately <strong>10–15 minutes</strong>.</p>
+      <p>The study takes approximately <strong>15–20 minutes</strong>.</p>
     </div>`,
   choices: ['Begin →'],
   data: { phase: 'welcome' },
@@ -1405,18 +1405,6 @@ const general_end = {
 
 
 
-const end_screen = {
-  type: jsPsychHtmlButtonResponse,
-  stimulus: `
-    <div class="instruction-text">
-      <h2>Thank you for participating!</h2>
-      <p>Your responses have been recorded.</p>
-      <p>You may now close this window.</p>
-    </div>`,
-  choices: ['Finish →'],
-  data: { phase: 'end' },
-};
-
 const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
 
 // ============================================================
@@ -1510,9 +1498,9 @@ const preloading_screen = {
 // TIMELINE
 // ============================================================
 const timeline = [
-  // videoConfig,
-  // video_consent,
-  // startRec,
+  videoConfig,
+  video_consent,
+  startRec,
   preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
@@ -1551,8 +1539,7 @@ const timeline = [
   // ── End ───────────────────────────────────────────────
 
   general_end,
-  end_screen,
-  // stopRec,
+  stopRec,
   exit_survey,
   debrief,
 ];
