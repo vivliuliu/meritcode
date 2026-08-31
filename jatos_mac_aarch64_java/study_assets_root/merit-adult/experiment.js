@@ -293,22 +293,6 @@ const STATIC_VIDEOS = [
   conditionVid('comp_work', false),
   solVid('intro'),
   solidifVid('intro'),
-  sharedVid('eq_intro'),
-  sharedVid('eq_rich'),
-  sharedVid('eq_poor'),
-  sharedVid('eqgen_intro'),
-  sharedVid('eqgen_1'),
-  sharedVid('eqgen_2'),
-  sharedVid('eqgen_3'),
-  sharedVid('eqgen_4'),
-  sharedVid('eq_toy1'),
-  sharedVid('eq_toy2'),
-  sharedVid('eq_clothes1'),
-  sharedVid('eq_clothes2'),
-  sharedVid('eq_house1'),
-  sharedVid('eq_house2'),
-  sharedVid('eq_vacay1'),
-  sharedVid('eq_vacay2'),
   sharedVid('gen_end'),
 ];
 
@@ -446,6 +430,7 @@ function makeVideoQuestionTrial({
 }) {
   // Unique ID so multiple video trials on the same page don't clash
   const uid = 'vq_' + Math.random().toString(36).slice(2, 8);
+  const hasVideo = Boolean(videoSrc);
 
   return {
     type: jsPsychHtmlButtonResponse,
@@ -490,6 +475,15 @@ function makeVideoQuestionTrial({
           <button class="submit-answer-btn" id="submit-${uid}" disabled>Next →</button>`;
       }
 
+      const videoMarkup = hasVideo ? `
+        <div class="video-container">
+          <video id="vid-${uid}" width="960" playsinline muted>
+            <source src="${videoSrc}" type="video/mp4">
+            Your browser does not support video playback.
+          </video>
+          <button class="replay-btn" id="replay-${uid}" style="display: none;">↺ Replay video</button>
+        </div>` : '';
+
       return `
         ${retryBanner}
         <audio id="audio-wrong-${uid}" style="display: none;">
@@ -502,21 +496,11 @@ function makeVideoQuestionTrial({
           That's right!
         </div>
         <div class="video-question-wrap">
-
-          <div class="video-container">
-            <video id="vid-${uid}" width="960" playsinline muted>
-              <source src="${videoSrc}" type="video/mp4">
-              Your browser does not support video playback.
-            </video>
-            <button class="replay-btn" id="replay-${uid}" style="display: none;">↺ Replay video</button>
-          </div>
-
-          <div class="question-text${showQuestionAfterVideo ? ' hidden-question' : ''}" id="question-${uid}">${question}</div>
-
-          <div id="answers-${uid}" class="answer-area${showAnswersImmediately ? '' : ' hidden-answers'}">
+          ${videoMarkup}
+          <div class="question-text${hasVideo && showQuestionAfterVideo ? ' hidden-question' : ''}" id="question-${uid}">${question}</div>
+          <div id="answers-${uid}" class="answer-area${(hasVideo && !showAnswersImmediately) ? ' hidden-answers' : ''}">
             ${answerHTML}
           </div>
-
         </div>`;
     },
 
@@ -693,33 +677,37 @@ function makeVideoQuestionTrial({
         });
       }
 
-      setTimeout(() => {
-        if (area && (v && (v.paused || v.readyState < 3))) {
-          area.classList.remove('hidden-answers');
-        }
-      }, 4500);
-
-      // Delay video playback if retry - wait 4 seconds before restarting video
-      // (unless replay is disabled, like for coin questions)
-      if (window._currentRetryState && disableReplay) {
-        // Retry with replay disabled - don't play video
-      } else if (window._currentRetryState && audioWrong) {
-        // Retry with replay enabled - wait 4 seconds before playing
+      if (hasVideo) {
         setTimeout(() => {
-          playAll();
-        }, 4000);
-      } else {
-        // First load - play immediately
-        playAll();
-      }
+          if (area && (v && (v.paused || v.readyState < 3))) {
+            area.classList.remove('hidden-answers');
+          }
+        }, 4500);
 
-      // Unmute after first user gesture so browser autoplay policy is satisfied.
-      if (v) {
-        const unmute = () => {
-          v.muted = false;
-          document.removeEventListener('click', unmute);
-        };
-        document.addEventListener('click', unmute, { once: true });
+        // Delay video playback if retry - wait 4 seconds before restarting video
+        // (unless replay is disabled, like for coin questions)
+        if (window._currentRetryState && disableReplay) {
+          // Retry with replay disabled - don't play video
+        } else if (window._currentRetryState && audioWrong) {
+          // Retry with replay enabled - wait 4 seconds before playing
+          setTimeout(() => {
+            playAll();
+          }, 4000);
+        } else {
+          // First load - play immediately
+          playAll();
+        }
+
+        // Unmute after first user gesture so browser autoplay policy is satisfied.
+        if (v) {
+          const unmute = () => {
+            v.muted = false;
+            document.removeEventListener('click', unmute);
+          };
+          document.addEventListener('click', unmute, { once: true });
+        }
+      } else if (area) {
+        area.classList.remove('hidden-answers');
       }
     },
 
@@ -1437,69 +1425,63 @@ const dv_solutions_easyhard_trials = jsPsych.randomization.shuffle(SOLUTIONS.map
 const EQ_COUNT_OPTIONS = ['None', 'A few', 'Some', 'A lot'];
 const EQGEN_OPTIONS = ['Not true at all', 'A little true', 'Kind of true', 'Very true'];
 
+function eqQuestionMarkup(imageKey, prompt) {
+  return `
+    <img src="${PICTURES_BASE_URL}${imageKey}.png" alt="${prompt}" class="eq-question-image">
+    <div class="eq-question-caption">${prompt}</div>`;
+}
+
 const eq_intro = {
   type: jsPsychHtmlButtonResponse,
   stimulus: `
     <div class="video-question-wrap">
-      <div class="video-container">
-        <video id="video-eq-intro" width="960" playsinline autoplay>
-          <source src="${sharedVid('eq_intro')}" type="video/mp4">
-          Your browser does not support video playback.
-        </video>
-      </div>
-      <div class="question-text">Click Continue when ready.</div>
+      <div class="question-text eq-intro-text">Now I’m going to ask you about the type of people you see in your town.</div>
     </div>`,
   choices: ['Continue →'],
   data: { phase: 'eq_intro' },
-  on_load: function () {
-    const v = document.getElementById('video-eq-intro');
-    if (!v) return;
-    v.muted = false;
-    const playPromise = v.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        v.muted = true;
-        v.controls = true;
-      });
-    }
-    const unmuteOnce = () => {
-      v.muted = false;
-      document.removeEventListener('click', unmuteOnce);
-    };
-    document.addEventListener('click', unmuteOnce, { once: true });
-  },
 };
 
 const eq_rich = makeVideoQuestionTrial({
-  videoSrc: sharedVid('eq_rich'),
-  question: 'How many rich people are in your town?',
+  videoSrc: null,
+  question: eqQuestionMarkup('eq_rich', 'How many rich people are in your town?'),
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_rich',
   showQuestionAfterVideo: false,
-  showAnswersImmediately: false,
+  showAnswersImmediately: true,
 });
 
 const eq_poor = makeVideoQuestionTrial({
-  videoSrc: sharedVid('eq_poor'),
-  question: 'How many poor people are in your town?',
+  videoSrc: null,
+  question: eqQuestionMarkup('eq_poor', 'How many poor people are in your town?'),
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_poor',
   showQuestionAfterVideo: false,
-  showAnswersImmediately: false,
+  showAnswersImmediately: true,
 });
 
-const eq_everyday_videos = ['eq_toy1', 'eq_toy2', 'eq_clothes1', 'eq_clothes2', 'eq_house1', 'eq_house2', 'eq_vacay1', 'eq_vacay2'];
+const EQ_EVERYDAY_PROMPTS = {
+  eq_toy1: 'Some people have the newest and coolest gadgets or devices.',
+  eq_toy2: 'Some people have gadgets or devices that are old, shared, or broken.',
+  eq_clothes1: 'Some people have brand-new bags, clothes, and fancy shoes.',
+  eq_clothes2: 'Some people have older bags, clothes, or shoes that are a little bit broken or too small.',
+  eq_house1: 'Some people live in very big houses with their own backyard and a big room all to themselves.',
+  eq_house2: 'Some people live in small homes where they have to share their room or don’t have a place to relax outside.',
+  eq_vacay1: 'Some people go on airplanes for vacations or go to fun places like theme parks during break.',
+  eq_vacay2: 'Some people stay home during breaks and don’t really go anywhere.',
+};
+
+const eq_everyday_videos = Object.keys(EQ_EVERYDAY_PROMPTS);
 const eq_everyday_random_trials = jsPsych.randomization.shuffle(eq_everyday_videos.map((key) =>
   makeVideoQuestionTrial({
-    videoSrc: sharedVid(key),
-    question: 'How many kids like this are in your town?',
+    videoSrc: null,
+    question: eqQuestionMarkup(key, EQ_EVERYDAY_PROMPTS[key]),
     choices: EQ_COUNT_OPTIONS,
     pictureMap: PICTURE_MAPS.eqCount,
     phaseName: `eq_everyday_${key}`,
     showQuestionAfterVideo: false,
-    showAnswersImmediately: false,
+    showAnswersImmediately: true,
   })
 ));
 
@@ -1507,22 +1489,29 @@ const eqgen_intro = {
   type: jsPsychHtmlButtonResponse,
   stimulus: `
     <div class="video-question-wrap">
-      <div class="question-text">Next, please rate how true or not true you think the following statements are:</div>
+      <div class="question-text eq-intro-text">Now, you will read some statements from what other people have said. They might be true, or they might be not true. For each one, I want you to tell me how true you think they are.</div>
     </div>`,
   choices: ['Continue →'],
   data: { phase: 'eqgen_intro' },
 };
 
-const eqgen_video_keys = ['eqgen_1', 'eqgen_2', 'eqgen_3', 'eqgen_4'];
+const EQGEN_PROMPTS = {
+  eqgen_1: 'Almost all the money goes to just a few rich people, and everyone else gets almost nothing.',
+  eqgen_2: 'Except for the very very rich people, most people do not have very much money at all.',
+  eqgen_3: 'If you want to do something big and exciting, you can only do it if your family already has a lot of money.',
+  eqgen_4: 'The very very rich people have almost all the houses, cars, and fancy things in the world, and everyone else has very little.',
+};
+
+const eqgen_video_keys = Object.keys(EQGEN_PROMPTS);
 const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((key) =>
   makeVideoQuestionTrial({
-    videoSrc: sharedVid(key),
-    question: 'How true is this?',
+    videoSrc: null,
+    question: EQGEN_PROMPTS[key],
     choices: EQGEN_OPTIONS,
     pictureMap: PICTURE_MAPS.eqgen,
     phaseName: `eqgen_${key}`,
     showQuestionAfterVideo: false,
-    showAnswersImmediately: false,
+    showAnswersImmediately: true,
   })
 ));
 
@@ -1804,27 +1793,29 @@ const timeline = [
   welcome,
   general_intro,
 
-  // ── Comp checks ──────────────────────────────────────────
-  zazz_check_loop,       // intro video  → Zazz question
-  ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
-  jane_coins_loop,       // chara1 video → Jane's coins
-  flora_coins_loop,      // chara2 video → Flora's coins
-  mc_lives_loop,         // charaboth    → who lives there
-  mc_works_loop,         // charaboth    → who works hard
-  mc_earns_loop,         // charaboth    → who earns more
-
-  // ── Morality (always first DV) ───────────────────────────
-  dv_morality_rating,
-  dv_morality_openended,
-
-  // ── Resource / Help / Like (randomized order) ────────────
-  ...randomized_dv_blocks,
-
-  // ── Solutions (always last) ──────────────────────────────
-  sol_intro,
-  ...dv_solutions_goodbad_trials,
-  soldif_intro,
-  ...dv_solutions_easyhard_trials,
+  /*
+    // ── Comp checks ──────────────────────────────────────────
+    zazz_check_loop,       // intro video  → Zazz question
+    ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
+    jane_coins_loop,       // chara1 video → Jane's coins
+    flora_coins_loop,      // chara2 video → Flora's coins
+    mc_lives_loop,         // charaboth    → who lives there
+    mc_works_loop,         // charaboth    → who works hard
+    mc_earns_loop,         // charaboth    → who earns more
+        
+    // ── Morality (always first DV) ───────────────────────────
+    dv_morality_rating,
+    dv_morality_openended,
+        
+    // ── Resource / Help / Like (randomized order) ────────────
+    ...randomized_dv_blocks,
+        
+    // ── Solutions (always last) ──────────────────────────────
+    sol_intro,
+    ...dv_solutions_goodbad_trials,
+    soldif_intro,
+    ...dv_solutions_easyhard_trials,
+  */
 
   // ── Inequality block (everybody)
   eq_intro,
