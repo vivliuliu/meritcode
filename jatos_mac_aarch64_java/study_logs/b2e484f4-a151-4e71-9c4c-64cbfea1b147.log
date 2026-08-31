@@ -1,0 +1,60 @@
+
+{"msg":"Initial entry","timestamp":1785952906823,"studyUuid":"b2e484f4-a151-4e71-9c4c-64cbfea1b147","serversMac":"A2-37-C3-D8-80-A1","hashFunction":"SHA-256"}
+{"msg":"Created study","userName":"Admin","timestamp":1785952906824}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1785953180352}
+{"msg":"Finished study run","workerId":1,"timestamp":1785953398356}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1785953413507}
+{"msg":"Finished study run","workerId":1,"timestamp":1785953433446}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1785953438326}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1785953686637}
+{"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"8f551d6716e39a18fd103e74091d57c99ec8d0b29539af66304c93cb7c5df806","timestamp":1785953690362}
+{"msg":"Finished study run","workerId":1,"timestamp":1785953690379}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1786993333582}
+{"msg":"Started study run with Personal Single worker","batchId":1,"studyCode":"g3Nu8jTCcjs","workerId":2,"timestamp":1786993857341}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":2,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1786993857699}
+{"msg":"Started study run with Personal Multiple worker","batchId":1,"studyCode":"XnpIyQk3IV1","workerId":3,"timestamp":1786993913061}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":3,"dataHash":"af4764571f217a9bd2c50d8e97c54239bcacb15c835100e59fda84cb33603d14","timestamp":1786993913333}
+{"msg":"Exported result data","userName":"Admin","timestamp":1786994318173}
+{"msg":"Exported result data to file","userName":"Admin","timestamp":1786994318227}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787666458516}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787666459376}
+{"msg":"Finished study run","workerId":1,"timestamp":1787667225105}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787667226673}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787667226900}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787667347169}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787667347380}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787667431018}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787667431241}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","timestamp":1787667434980}
+{"msg":"Finished study run","workerId":1,"timestamp":1787667434993}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787667439765}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787667439956}
+{"msg":"Finished study run","workerId":1,"timestamp":1787667549215}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787667550611}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787667550785}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787667568059}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787667568259}
+{"msg":"Finished study run","workerId":1,"timestamp":1787667645849}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787667647080}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787667647324}
+{"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"6f8b72238f1df7564e4cfa9f294766ebde4ac47924e76067256f577e0b8ac655","timestamp":1787668470336}
+{"msg":"Finished study run","workerId":1,"timestamp":1787668470364}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1787668476254}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1787668476526}
+{"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"a6e4545b6ddc7a09e22faa793d63cd152a057fd0aa6f20caf903fd2ba853acc5","timestamp":1787669180933}
+{"msg":"Finished study run","workerId":1,"timestamp":1787669180967}
+{"msg":"Started study run with Personal Multiple worker","batchId":1,"studyCode":"XnpIyQk3IV1","workerId":3,"timestamp":1787669260831}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":3,"dataHash":"af4764571f217a9bd2c50d8e97c54239bcacb15c835100e59fda84cb33603d14","timestamp":1787669261047}
+{"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":3,"dataHash":"63281a6551cb28e290664ac07dc99545e223dd2ca2a34c0b9bcbd7b6a834c8ea","timestamp":1787669576186}
+{"msg":"Finished study run","workerId":3,"timestamp":1787669576216}
+{"msg":"Started study run with Personal Multiple worker","batchId":1,"studyCode":"XnpIyQk3IV1","workerId":3,"timestamp":1787669778764}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":3,"dataHash":"7f913fc8be702489c1d13bbd644fe6fec70803fc029ebce204d4c0835f0388f2","timestamp":1787669779010}
+{"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":3,"dataHash":"fd8de3fc43f2d9d28dc75ced6797db6729790cc079bf9c4cf8b3aa8680a47ac3","timestamp":1787670349716}
+{"msg":"Finished study run","workerId":3,"timestamp":1787670349737}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1788201610673}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788201611002}
+{"msg":"Finished study run","workerId":1,"timestamp":1788201682832}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1788201684393}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788201684541}
+{"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"eb04a2cc9d5d338333c6432f23f404ca46e657774ccb3db9de9bbb68d94e7120","timestamp":1788201989053}
+{"msg":"Finished study run","workerId":1,"timestamp":1788201989064}
