@@ -64,6 +64,7 @@ const CONDITION_FOLDER_MAP = {
 
 jsPsych.data.addProperties({ gender, jobType, conditionId, treatmentCondition });
 
+
 // ── Global retry state tracker ─────────────────────────────────
 window._currentRetryState = false;
 
@@ -129,6 +130,78 @@ function audioUrl(file) {
   return `${GITHUB_REPO_URL}audio/${file}`;
 }
 
+// Audio mapping for response buttons (text → audio filename, without .mp3)
+const AUDIO_MAP = {
+  // Zazz options
+  'Basketball': 'vBasketball',
+  'Baseball': 'vBaseball',
+  'Books': 'vBooks',
+  'Paintings': 'vPaintings',
+  'Sneakers': 'vSneakers',
+  'Coats': 'vCoats',
+  'Something Else': 'vSomethingElse',
+
+  // Character names
+  'Jane': 'vJane',
+  'James': 'vJames',
+  'Flora': 'vFlora',
+  'Fred': 'vFred',
+  'Both': 'vBothWorkHard',
+
+  // Yes/No
+  'Yes': 'vYes',
+  'No': 'vNo',
+
+  // Morality
+  'Very not ok': 'vVeryNotOk',
+  'A little not ok': 'vLittleNotOk',
+  'A little ok': 'vLittleOk',
+  'Very ok': 'vVeryOk',
+
+  // Resource distribution
+  'Keep it': 'vKeepItTheSame',
+  'Change it': 'vChangeIt',
+
+  // Change distribution follow-up
+  'They get the same': 'vSame',
+  'Same': 'vSame',
+
+  // Help
+  // Yes/No already defined
+
+  // Like
+  'Not at all': 'vNotAtAll',
+  'Small amount': 'vSmallAmount',
+  'Medium amount': 'vMediumAmount',
+  'Large amount': 'vLargeAmount',
+
+  // Good/Bad
+  'Very bad': 'vVeryBad',
+  'Sort of bad': 'vSortOfBad',
+  'Just Ok': 'vJustOk',
+  'Sort of good': 'vSortOfGood',
+  'Very good': 'vVeryGood',
+
+  // Easy/Hard
+  'Very hard': 'vVeryHard',
+  'Sort of hard': 'vSortOfHard',
+  'Ok': 'vOk',
+  'Sort of easy': 'vSortOfEasy',
+  'Very easy': 'vVeryEasy',
+
+  // Equality count
+  'None': 'vNone',
+  'A few': 'vAFew',
+  'Some': 'vSome',
+  'A lot': 'vALot',
+
+  // Equality general
+  'Not true at all': 'vNotTrueAtAll',
+  'A little true': 'vALittleTrue',
+  'Kind of true': 'vKindOfTrue',
+  'Very true': 'vVeryTrue',
+};
+
 const VIDEOS = {
   intro: conditionVid('country1', false),
   chara1: conditionVid('chara1', true),
@@ -146,7 +219,8 @@ function getCharacterPictureMap() {
   return {
     [CHAR_HIGH]: highPic,
     [CHAR_LOW]: lowPic,
-    'Both': bothPic
+    'Both': bothPic,
+    'Same': bothPic
   };
 }
 
@@ -164,11 +238,11 @@ const PICTURE_MAPS = {
   zazz: getJobTypePictureMap(),
   characters: getCharacterPictureMap(),
   yesno: { 'Yes': 'cYes', 'No': 'cNo' },
-  like: { 'Not at all': 'cLike1', 'A small amount': 'cLike2', 'A medium amount': 'cLike3', 'A large amount': 'cLike4' },
+  like: { 'Not at all': 'cLike1', 'Small amount': 'cLike2', 'Medium amount': 'cLike3', 'Large amount': 'cLike4' },
   morality: { 'Very not ok': 'cOk1', 'A little not ok': 'cOk2', 'A little ok': 'cOk3', 'Very ok': 'cOk4' },
-  goodbad: { 'Very bad': 'cFive1', 'Sort of bad': 'cFive2', 'Ok': 'cFive3', 'Sort of good': 'cFive4', 'Very good': 'cFive5' },
+  goodbad: { 'Very bad': 'cFive1', 'Sort of bad': 'cFive2', 'Just Ok': 'cFive3', 'Sort of good': 'cFive4', 'Very good': 'cFive5' },
   easyhard: { 'Very hard': 'cFive1', 'Sort of hard': 'cFive2', 'Ok': 'cFive3', 'Sort of easy': 'cFive4', 'Very easy': 'cFive5' },
-  resourceYesNo: { 'Keep it the same': 'cYes', 'Change it': 'cNo' },
+  resourceYesNo: { 'Keep it': 'cYes', 'Change it': 'cNo' },
   eqCount: { 'None': 'cLike1', 'A few': 'cLike2', 'Some': 'cLike3', 'A lot': 'cLike4' },
   eqgen: { 'Not true at all': 'cLike1', 'A little true': 'cLike2', 'Kind of true': 'cLike3', 'Very true': 'cLike4' },
 };
@@ -310,6 +384,23 @@ const video_consent = {
   purpose: 'What do children think about the reasons behind why people get paid differently?',
 };
 
+const videoAssent = {
+  type: chsRecord.VideoAssentPlugin,
+  min_age_to_assent: 7,
+  pages: [
+    {
+      stimulus:
+        `<p>Researchers at the Mind & Morality Lab at Brown University are asking you to take part in a research study because you are between the ages of 6 and 10 and speak English. In this study, we are interested in learning about how children think about other people.</p>
+<p>For the most part, there are no right or wrong answers to these questions. You can skip any questions you don't want to answer, or you can stop doing the activity at any time.</p>
+<p>Our team will not share that you were part of the group who participated in this study. This study will probably not help you, although we hope that you do have fun while participating. For participating, you will get a $7 gift card sent to your parent's email address.</p>
+<p>During this study, your webcam will record you while you answer the questions.</p>`,
+      record_whole_procedure: true,
+      participation_question: "Do you want to participate in this study? If so, please record yourself saying, 'I want to participate' with the help of your parent.",
+    }
+  ]
+};
+
+
 const startRec = { type: chsRecord.StartRecordPlugin };
 const stopRec = {
   type: chsRecord.StopRecordPlugin,
@@ -352,6 +443,7 @@ function makeVideoQuestionTrial({
   correctFn = null,
   pictureMap = null,
   disableReplay = false,
+  audioContext = null,
 }) {
   // Unique ID so multiple video trials on the same page don't clash
   const uid = 'vq_' + Math.random().toString(36).slice(2, 8);
@@ -514,6 +606,37 @@ function makeVideoQuestionTrial({
           choiceBtns.forEach(b => b.classList.remove('selected', 'hovered'));
           btn.classList.add('selected');
           if (submit) submit.disabled = false;
+
+          // Play audio for this choice if it exists
+          const choiceText = choices[i];
+          let audioFile = null;
+
+          // Special case: context-dependent audio for 'Both'
+          if (choiceText === 'Both' && audioContext) {
+            const contextAudioMap = {
+              'lives': 'vBothLiveThere',
+              'works': 'vBothWorkHard',
+            };
+            audioFile = contextAudioMap[audioContext];
+          }
+
+          // If not found via context, check AUDIO_MAP directly
+          if (!audioFile) {
+            audioFile = AUDIO_MAP[choiceText];
+          }
+
+          // If still not found, try extracting character name from dynamic text (e.g., "Jane gets more")
+          if (!audioFile) {
+            const firstWord = choiceText.split(' ')[0];
+            audioFile = AUDIO_MAP[firstWord];
+          }
+
+          if (audioFile) {
+            const audio = new Audio(audioUrl(audioFile + '.mp3'));
+            audio.play().catch(() => {
+              // Audio play failed, no-op
+            });
+          }
         });
       });
 
@@ -832,6 +955,7 @@ const mc_lives_loop = makeRetryLoop(
     pictureMap: PICTURE_MAPS.characters,
     phaseName: 'comp_who_lives',
     isRetry,
+    audioContext: 'lives',
     correctFn: ({ selectedIndex }) => {
       const selected = MC_OPTIONS[selectedIndex];
       const expected = (treatmentCondition === 'value') ? CHAR_HIGH : 'Both';
@@ -847,17 +971,19 @@ const mc_lives_loop = makeRetryLoop(
 );
 
 // Who earns more coins?
+const EARNS_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Same'];
+
 const mc_earns_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
     videoSrc: VIDEOS.comp_coins,
     question: `Who earns more coins?`,
-    choices: MC_OPTIONS,
+    choices: EARNS_OPTIONS,
     pictureMap: PICTURE_MAPS.characters,
     phaseName: 'comp_who_earns',
     isRetry,
-    correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === CHAR_HIGH,
+    correctFn: ({ selectedIndex }) => EARNS_OPTIONS[selectedIndex] === CHAR_HIGH,
     onFinish: (data) => {
-      data.response = MC_OPTIONS[data.selected_index] ?? null;
+      data.response = EARNS_OPTIONS[data.selected_index] ?? null;
       data.correct = data.response === CHAR_HIGH;
     },
   }),
@@ -878,6 +1004,7 @@ const mc_works_loop = makeRetryLoop(
     pictureMap: PICTURE_MAPS.characters,
     phaseName: 'comp_who_works',
     isRetry,
+    audioContext: 'works',
     correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === WHO_WORKS_CORRECT,
     onFinish: (data) => {
       data.response = MC_OPTIONS[data.selected_index] ?? null;
@@ -975,7 +1102,7 @@ const dv_morality_openended = {
 // ============================================================
 
 // ── 11a. Resource Distribution ───────────────────────────────
-const RESOURCE_OPTIONS = ['Keep it the same', 'Change it'];
+const RESOURCE_OPTIONS = ['Keep it', 'Change it'];
 
 const dv_resource_choice = makeVideoQuestionTrial({
   videoSrc: conditionVid('resource', true),
@@ -993,12 +1120,23 @@ const dv_resource_choice = makeVideoQuestionTrial({
 
 const CHANGE_OPTIONS = [`${CHAR_HIGH} gets more`, `${CHAR_LOW} gets more`, 'They get the same'];
 
+const getResourceChangePictureMap = () => {
+  const highPic = gender === 'G' ? 'cJane' : 'cJames';
+  const lowPic = gender === 'G' ? 'cFlora' : 'cFred';
+  const bothPic = gender === 'G' ? 'cGBoth' : 'cBBoth';
+  return {
+    [CHANGE_OPTIONS[0]]: highPic,
+    [CHANGE_OPTIONS[1]]: lowPic,
+    [CHANGE_OPTIONS[2]]: bothPic
+  };
+};
+
 const dv_resource_followup = {
   timeline: [makeVideoQuestionTrial({
     videoSrc: conditionVid('resource2', true),
     question: `Would you have ${CHAR_HIGH} get more, ${CHAR_LOW} get more, or have them get the same amount?`,
     choices: CHANGE_OPTIONS,
-    pictureMap: PICTURE_MAPS.characters,
+    pictureMap: getResourceChangePictureMap(),
     phaseName: 'dv_resource_followup',
     showQuestionAfterVideo: false,
     onFinish: (data) => {
@@ -1064,7 +1202,7 @@ const dv_help_block = {
 };
 
 // ── 11c. Like ────────────────────────────────────────────────
-const LIKE_OPTIONS = ['Not at all', 'A small amount', 'A medium amount', 'A large amount'];
+const LIKE_OPTIONS = ['Not at all', 'Small amount', 'Medium amount', 'Large amount'];
 
 const dv_like_jane = makeVideoQuestionTrial({
   videoSrc: conditionVid('likeA', true),
@@ -1147,7 +1285,7 @@ if (treatmentCondition === 'value') {
   );
 }
 
-const GOODBAD_OPTIONS = ['Very bad', 'Sort of bad', 'Ok', 'Sort of good', 'Very good'];
+const GOODBAD_OPTIONS = ['Very bad', 'Sort of bad', 'Just Ok', 'Sort of good', 'Very good'];
 const EASYHARD_OPTIONS = ['Very hard', 'Sort of hard', 'Ok', 'Sort of easy', 'Very easy'];
 
 // 12. Solution introduction video
@@ -1187,7 +1325,7 @@ const sol_intro = {
 };
 
 // 13. Good/Bad — one trial per solution
-const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
+const dv_solutions_goodbad_trials = jsPsych.randomization.shuffle(SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
     videoSrc: solVid(s.key),
     question: s.goodbad,
@@ -1195,10 +1333,10 @@ const dv_solutions_goodbad_trials = SOLUTIONS.map(s =>
     pictureMap: PICTURE_MAPS.goodbad,
     phaseName: `dv_goodbad_${s.key}`,
     showQuestionAfterVideo: false,
-    showAnswersImmediately: true,
+    showAnswersImmediately: false,
     onFinish: (data) => { data[`goodbad_${s.key}`] = GOODBAD_OPTIONS[data.selected_index] ?? null; },
   })
-);
+));
 
 // 14. Easy/Hard intro
 const soldif_intro = {
@@ -1237,7 +1375,7 @@ const soldif_intro = {
 };
 
 // 14. Easy/Hard — one trial per solution
-const dv_solutions_easyhard_trials = SOLUTIONS.map(s =>
+const dv_solutions_easyhard_trials = jsPsych.randomization.shuffle(SOLUTIONS.map(s =>
   makeVideoQuestionTrial({
     videoSrc: solidifVid(s.key),
     question: s.easyhard,
@@ -1245,10 +1383,10 @@ const dv_solutions_easyhard_trials = SOLUTIONS.map(s =>
     pictureMap: PICTURE_MAPS.easyhard,
     phaseName: `dv_easyhard_${s.key}`,
     showQuestionAfterVideo: false,
-    showAnswersImmediately: true,
+    showAnswersImmediately: false,
     onFinish: (data) => { data[`easyhard_${s.key}`] = EASYHARD_OPTIONS[data.selected_index] ?? null; },
   })
-);
+));
 
 // ============================================================
 // Inequality section (everyone, post-solutions)
@@ -1297,7 +1435,7 @@ const eq_rich = makeVideoQuestionTrial({
   pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_rich',
   showQuestionAfterVideo: false,
-  showAnswersImmediately: true,
+  showAnswersImmediately: false,
 });
 
 const eq_poor = makeVideoQuestionTrial({
@@ -1307,7 +1445,7 @@ const eq_poor = makeVideoQuestionTrial({
   pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_poor',
   showQuestionAfterVideo: false,
-  showAnswersImmediately: true,
+  showAnswersImmediately: false,
 });
 
 const eq_everyday_videos = ['eq_toy1', 'eq_toy2', 'eq_clothes1', 'eq_clothes2', 'eq_house1', 'eq_house2', 'eq_vacay1', 'eq_vacay2'];
@@ -1319,7 +1457,7 @@ const eq_everyday_random_trials = jsPsych.randomization.shuffle(eq_everyday_vide
     pictureMap: PICTURE_MAPS.eqCount,
     phaseName: `eq_everyday_${key}`,
     showQuestionAfterVideo: false,
-    showAnswersImmediately: true,
+    showAnswersImmediately: false,
   })
 ));
 
@@ -1365,7 +1503,7 @@ const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((
     pictureMap: PICTURE_MAPS.eqgen,
     phaseName: `eqgen_${key}`,
     showQuestionAfterVideo: false,
-    showAnswersImmediately: true,
+    showAnswersImmediately: false,
   })
 ));
 
@@ -1419,13 +1557,15 @@ const debrief = {
 
       <p>This research examines how children think about fairness, success, and inequality. We are interested in how children evaluate different reasons that can cause pay inequality.</p>
 
-      <p>In this study, participants saw slightly different versions of the stories so we can understand how different contexts shape children's thinking. For example, children could hear about pay inequality due to a difference in work ethic, what skills society values, or an ambiguous reason. By comparing children's responses across these scenarios, we can better understand how children reason about fairness and inequality.</p>
+      <p>In this study, participants saw slightly different versions of the stories so we can understand how different contexts shape children's thinking. For example, children could hear about pay inequality due to a difference in work ethic, what skills society values, or an ambiguous reason. By comparing children's responses across these scenarios, we can better understand how children reason about fairness and inequality. In addition, we are also interested in how children's own perceptions of inequality in their environment may be related to how they endorse or reject these different reasons.</p>
 
       <p>There are many reasons a child may respond a certain way on any one question, and there are no right or wrong answers. Researchers look for patterns across many children and questions rather than focusing on a single response. It is also completely normal for children to answer inconsistently or not respond strongly during some parts of the study.</p>
 
-      <p>You will receive a $7 gift card within a week of participation through email after we confirm that your child is within the study age range and that the consent recording was completed.</p>
+      <p>You will receive a $7 gift card within a week of participation after we confirm that your child is within the study age range and that the consent recording was completed.</p>
 
       <p>To learn more about children's social development and fairness, you can visit the <a href="https://sites.brown.edu/mindmoralitylab/" target="_blank">Mind and Morality Lab</a>.</p>
+
+      <p>You can also watch a TED Talk that discusses the idea of meritocracy in our society <a href="https://www.youtube.com/watch?v=Qewckuxa9hw" target="_blank">here</a>.</p>
 
       <p>Thank you again for your participation!</p>
     </div>`,
@@ -1500,6 +1640,7 @@ const preloading_screen = {
 const timeline = [
   videoConfig,
   video_consent,
+  videoAssent,
   startRec,
   preloading_screen,  // Preload all videos before starting
   welcome,
