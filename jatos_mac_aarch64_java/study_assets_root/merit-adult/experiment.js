@@ -1514,8 +1514,8 @@ const eqgen_random_trials = jsPsych.randomization.shuffle(eqgen_video_keys.map((
 // DEBRIEF
 // ============================================================
 const debrief = {
-  type: jsPsychHtmlButtonResponse,
-  stimulus: `
+  type: jsPsychSurveyText,
+  preamble: `
     <div class="instruction-text">
       <h2 style="text-align: center;"><strong>Thank you!</strong></h2>
       <p>Thank you for participating in our study!</p>
@@ -1526,20 +1526,29 @@ const debrief = {
 
       <p>There are many reasons someone may respond a certain way on any one question, and there are no right or wrong answers. Researchers look for patterns across many people and questions rather than focusing on a single response. It is also completely normal to answer inconsistently or not respond strongly during some parts of the study.</p>
 
-      <p>You will receive a $7 gift card within a week of participation after we confirm that your response was recieved.</p>
+      <p>We will review your Prolific responses as soon as possible.</p>
 
       <p>To learn more about children's social development and fairness, you can visit the <a href="https://sites.brown.edu/mindmoralitylab/" target="_blank">Mind and Morality Lab</a>.</p>
 
-      <p>You can also watch a TED Talk that discusses the idea of meritocracy in our society <a href="https://www.youtube.com/watch?v=Qewckuxa9hw" target="_blank">here</a>.</p>
-
       <p>Thank you again for your participation!</p>
     </div>`,
-  choices: ['Close'],
+  questions: [{
+    prompt: 'Any notes or questions for us?',
+    name: 'debrief_notes',
+    placeholder: 'Type your notes here...',
+    rows: 5,
+    required: false,
+  }],
+  button_label: 'Click to go back to Prolific',
   data: { phase: 'debrief' },
   on_finish: function () {
-    jatos.submitResultData(jsPsych.data.get().json());
-    jatos.endStudy();
-  },
+    // Redirect / end study after showing bot message
+    if (typeof jatos !== 'undefined' && jatos.endStudyAndRedirect && CONSENT_REDIRECT_URL && CONSENT_REDIRECT_URL !== 'YOUR LINK HERE') {
+      jatos.endStudyAndRedirect(CONSENT_REDIRECT_URL, jsPsych.data.get().json());
+    } else if (typeof jatos !== 'undefined' && jatos.endStudy) {
+      jatos.endStudy();
+    }
+  }
 };
 
 // ============================================================
@@ -1784,7 +1793,6 @@ const timeline = [
   preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
-
   
   // ── Comp checks ──────────────────────────────────────────
     zazz_check_loop,       // intro video  → Zazz question
@@ -1808,7 +1816,7 @@ const timeline = [
   soldif_intro,
   ...dv_solutions_easyhard_trials,
 
-
+  
   // ── Inequality block (everybody)
   eq_intro,
   eq_rich,
@@ -1817,6 +1825,7 @@ const timeline = [
   eqgen_intro,
   ...eqgen_random_trials,
 
+  
   // ── End ───────────────────────────────────────────────
 
   debrief,
