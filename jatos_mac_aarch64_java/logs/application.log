@@ -201,3 +201,26 @@
 2026-08-31 15:21:48,867 [INFO] - c.p.PublixInterceptor - .finishStudy: studyResultId 52, successful true
 2026-08-31 15:21:48,877 [INFO] - gui_access - GET /jatos/1 (admin)
 2026-08-31 15:21:49,004 [INFO] - gui_access - GET /jatos/1/componentsTableData?_=1788204108943 (admin)
+2026-08-31 15:23:58,934 [INFO] - gui_access - GET /jatos/1/run?frames=1&hSplit=1&vSplit=1 (admin)
+2026-08-31 15:23:58,948 [INFO] - publix_access - GET /publix/runx?code=QbX9pwCcKIC&frames=1&hSplit=1&vSplit=1
+2026-08-31 15:23:58,948 [INFO] - c.p.PublixInterceptor - .runx: code QbX9pwCcKIC, frames 1, hSplit 1, vSplit 1
+2026-08-31 15:23:58,955 [INFO] - publix_access - GET /publix/QbX9pwCcKIC
+2026-08-31 15:23:58,955 [INFO] - c.p.PublixInterceptor - .run: studyCode QbX9pwCcKIC
+2026-08-31 15:23:58,959 [INFO] - c.p.w.JatosPublix - .startStudy: studyCode QbX9pwCcKIC, studyResultId 53, studyId 1, batchId 1, signed-in username admin, workerId 1
+2026-08-31 15:23:58,968 [INFO] - publix_access - GET /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/e9161b22-12f2-403f-aba6-b30363942914/start
+2026-08-31 15:23:58,970 [INFO] - c.p.PublixInterceptor - .startComponent: studyResultId 53, componentId 1
+2026-08-31 15:23:59,088 [INFO] - publix_access - GET /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/e9161b22-12f2-403f-aba6-b30363942914/initData
+2026-08-31 15:23:59,091 [INFO] - c.p.PublixInterceptor - .getInitData: studyResultId 53, componentId 1
+2026-08-31 15:23:59,098 [INFO] - publix_access - POST /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/heartbeat
+2026-08-31 15:23:59,107 [INFO] - c.p.JatosBatchChannel - .open: studyResult 53
+2026-08-31 15:23:59,112 [INFO] - publix_access - POST /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/e9161b22-12f2-403f-aba6-b30363942914/resultData
+2026-08-31 15:23:59,113 [INFO] - c.p.PublixInterceptor - .submitOrAppendResultData: studyResultId 53, componentId 1
+2026-08-31 15:24:59,118 [INFO] - publix_access - POST /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/heartbeat
+2026-08-31 15:25:59,139 [INFO] - publix_access - POST /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/heartbeat
+2026-08-31 15:26:59,156 [INFO] - publix_access - POST /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/heartbeat
+2026-08-31 15:27:27,604 [INFO] - publix_access - PUT /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/e9161b22-12f2-403f-aba6-b30363942914/resultData
+2026-08-31 15:27:27,606 [INFO] - c.p.PublixInterceptor - .submitOrAppendResultData: studyResultId 53, componentId 1
+2026-08-31 15:27:27,632 [INFO] - publix_access - GET /publix/b26e04fb-c54b-4df2-b83b-0ffba3a4ec53/end
+2026-08-31 15:27:27,633 [INFO] - c.p.PublixInterceptor - .finishStudy: studyResultId 53, successful true
+2026-08-31 15:27:27,641 [INFO] - gui_access - GET /jatos/1 (admin)
+2026-08-31 15:27:27,828 [INFO] - gui_access - GET /jatos/1/componentsTableData?_=1788204447760 (admin)

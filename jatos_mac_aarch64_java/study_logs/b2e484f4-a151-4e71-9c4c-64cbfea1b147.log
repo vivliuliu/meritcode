@@ -72,3 +72,7 @@
 {"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788204078636}
 {"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"d74827a1581dcf04e0ac4e1211711437e8e3e92de03cb7b6bc7fe5b44c86d624","timestamp":1788204108852}
 {"msg":"Finished study run","workerId":1,"timestamp":1788204108868}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1788204238960}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788204239114}
+{"msg":"Replaced component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"866f6b7c3825eebe364778344ceab45f8a31a2715f07c5b966d241a68f5350e4","timestamp":1788204447615}
+{"msg":"Finished study run","workerId":1,"timestamp":1788204447634}

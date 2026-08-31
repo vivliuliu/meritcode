@@ -1210,14 +1210,6 @@ const dv_help_how = {
   on_load: function () {
     const v = document.getElementById('vid-help-how');
     if (!v) return;
-
-    // Play audio after video ends (free_instructions)
-    v.addEventListener('ended', () => {
-      const audio = new Audio(audioUrl('free_instructions.mp3'));
-      audio.play().catch(() => {
-        // Audio play failed, no-op
-      });
-    }, { once: true });
   },
 };
 
