@@ -36,7 +36,7 @@ const jsPsych = initJsPsych({
       PROLIFIC_PID: PROLIFIC_PID,
     });
     // End study and redirect to the URL configured in JATOS (e.g., Prolific completion)
-    jatos.endStudyAndRedirect("https://app.prolific.com/submissions/complete?cc=C6BBGFSB", jsPsych.data.get().json());
+    jatos.endStudyAndRedirect("https://app.prolific.com/submissions/complete?cc=C10PADGH", jsPsych.data.get().json());
     // TODO change prolific URL
   }
 });
@@ -1793,29 +1793,29 @@ const timeline = [
   welcome,
   general_intro,
 
-  /*
-    // ── Comp checks ──────────────────────────────────────────
+  
+  // ── Comp checks ──────────────────────────────────────────
     zazz_check_loop,       // intro video  → Zazz question
     ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
-    jane_coins_loop,       // chara1 video → Jane's coins
-    flora_coins_loop,      // chara2 video → Flora's coins
-    mc_lives_loop,         // charaboth    → who lives there
-    mc_works_loop,         // charaboth    → who works hard
-    mc_earns_loop,         // charaboth    → who earns more
-        
-    // ── Morality (always first DV) ───────────────────────────
-    dv_morality_rating,
-    dv_morality_openended,
-        
-    // ── Resource / Help / Like (randomized order) ────────────
-    ...randomized_dv_blocks,
-        
-    // ── Solutions (always last) ──────────────────────────────
-    sol_intro,
-    ...dv_solutions_goodbad_trials,
-    soldif_intro,
-    ...dv_solutions_easyhard_trials,
-  */
+  jane_coins_loop,       // chara1 video → Jane's coins
+  flora_coins_loop,      // chara2 video → Flora's coins
+  mc_lives_loop,         // charaboth    → who lives there
+  mc_works_loop,         // charaboth    → who works hard
+  mc_earns_loop,         // charaboth    → who earns more
+  
+  // ── Morality (always first DV) ───────────────────────────
+  dv_morality_rating,
+  dv_morality_openended,
+  
+  // ── Resource / Help / Like (randomized order) ────────────
+  ...randomized_dv_blocks,
+  
+  // ── Solutions (always last) ──────────────────────────────
+  sol_intro,
+  ...dv_solutions_goodbad_trials,
+  soldif_intro,
+  ...dv_solutions_easyhard_trials,
+
 
   // ── Inequality block (everybody)
   eq_intro,
