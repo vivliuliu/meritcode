@@ -48,6 +48,11 @@ const DEV_CONDITION_ID = null;  // Set to 'GS', 'BW', etc. for testing; null for
 let jobType = ['S', 'W', 'A'][Math.floor(Math.random() * 3)];
 let conditionId = gender + jobType; // may be overridden later (DEV_CONDITION_ID or demographics)
 
+function refreshGenderDerivedValues() {
+  CHAR_HIGH = gender === 'G' ? 'Jane' : 'James';
+  CHAR_LOW = gender === 'G' ? 'Flora' : 'Fred';
+  CHAR_LOW_PRONOUN = gender === 'G' ? 'she' : 'he';
+}
 
 function applyGenderFromDemographics(response) {
   const value = (response?.gender || 'Prefer not to say').toLowerCase();
@@ -63,7 +68,338 @@ function applyGenderFromDemographics(response) {
   }
 
   conditionId = DEV_CONDITION_ID || (gender + jobType);
+  refreshGenderDerivedValues();
+  if (typeof rebuildGenderDependentStudyState === 'function') {
+    rebuildGenderDependentStudyState();
+  }
   jsPsych.data.addProperties({ gender, genderRaw, jobType, conditionId });
+}
+
+function replaceTimelineReference(oldValue, newValue) {
+  const candidateArrays = [];
+  if (typeof timeline !== 'undefined' && Array.isArray(timeline)) candidateArrays.push(timeline);
+  if (Array.isArray(window.__studyTimeline)) candidateArrays.push(window.__studyTimeline);
+
+  for (const target of candidateArrays) {
+    for (let i = 0; i < target.length; i++) {
+      if (target[i] === oldValue) {
+        target[i] = newValue;
+      }
+    }
+  }
+}
+
+function rebuildGenderDependentStudyState() {
+  const rebuildCharacterMap = () => {
+    Object.keys(PICTURE_MAPS.characters).forEach((key) => delete PICTURE_MAPS.characters[key]);
+    Object.assign(PICTURE_MAPS.characters, getCharacterPictureMap());
+  };
+
+  rebuildCharacterMap();
+
+  const oldJaneCoinsLoop = jane_coins_loop;
+  jane_coins_loop = makeRetryLoop(
+    (isRetry) => makeVideoQuestionTrial({
+      videoSrc: VIDEOS.chara1,
+      question: `How many coins does <strong>${CHAR_HIGH}</strong> earn per week?`,
+      phaseName: 'comp_coins_jane',
+      isRetry,
+      coinMode: true,
+      disableReplay: false,
+      correctFn: ({ selectedCoin }) => selectedCoin === COINS_HIGH,
+      onFinish: (data) => {
+        data.response_coins_jane = data.selected_coin;
+        data.correct = data.selected_coin === COINS_HIGH;
+      },
+    }),
+    (data) => data.correct === true
+  );
+  replaceTimelineReference(oldJaneCoinsLoop, jane_coins_loop);
+
+  const oldFloraCoinsLoop = flora_coins_loop;
+  flora_coins_loop = makeRetryLoop(
+    (isRetry) => makeVideoQuestionTrial({
+      videoSrc: VIDEOS.chara2,
+      question: `How many coins does <strong>${CHAR_LOW}</strong> earn per week?`,
+      phaseName: 'comp_coins_flora',
+      isRetry,
+      coinMode: true,
+      disableReplay: false,
+      correctFn: ({ selectedCoin }) => selectedCoin === COINS_LOW,
+      onFinish: (data) => {
+        data.response_coins_flora = data.selected_coin;
+        data.correct = data.selected_coin === COINS_LOW;
+      },
+    }),
+    (data) => data.correct === true
+  );
+  replaceTimelineReference(oldFloraCoinsLoop, flora_coins_loop);
+
+  const oldMCOptions = MC_OPTIONS;
+  MC_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Both'];
+  const oldMcLivesLoop = mc_lives_loop;
+  mc_lives_loop = makeRetryLoop(
+    (isRetry) => makeVideoQuestionTrial({
+      videoSrc: VIDEOS.comp_country,
+      question: `Who lives in the country that loves ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
+      choices: MC_OPTIONS,
+      pictureMap: PICTURE_MAPS.characters,
+      phaseName: 'comp_who_lives',
+      isRetry,
+      audioContext: 'lives',
+      correctFn: ({ selectedIndex }) => {
+        const selected = MC_OPTIONS[selectedIndex];
+        const expected = (treatmentCondition === 'value') ? CHAR_HIGH : 'Both';
+        return selected === expected;
+      },
+      onFinish: (data) => {
+        data.response = MC_OPTIONS[data.selected_index] ?? null;
+        const expected = (treatmentCondition === 'value') ? CHAR_HIGH : 'Both';
+        data.correct = data.response === expected;
+      },
+    }),
+    (data) => data.correct === true
+  );
+  replaceTimelineReference(oldMcLivesLoop, mc_lives_loop);
+
+  const oldEarnsOptions = EARNS_OPTIONS;
+  EARNS_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Same'];
+  const oldMcEarnsLoop = mc_earns_loop;
+  mc_earns_loop = makeRetryLoop(
+    (isRetry) => makeVideoQuestionTrial({
+      videoSrc: VIDEOS.comp_coins,
+      question: `Who earns more coins?`,
+      choices: EARNS_OPTIONS,
+      pictureMap: PICTURE_MAPS.characters,
+      phaseName: 'comp_who_earns',
+      isRetry,
+      correctFn: ({ selectedIndex }) => EARNS_OPTIONS[selectedIndex] === CHAR_HIGH,
+      onFinish: (data) => {
+        data.response = EARNS_OPTIONS[data.selected_index] ?? null;
+        data.correct = data.response === CHAR_HIGH;
+      },
+    }),
+    (data) => data.correct === true
+  );
+  replaceTimelineReference(oldMcEarnsLoop, mc_earns_loop);
+
+  const oldWhoWorksCorrect = WHO_WORKS_CORRECT;
+  WHO_WORKS_CORRECT = { merit: CHAR_HIGH, value: 'Both', control: 'Both' }[treatmentCondition];
+  const oldMcWorksLoop = mc_works_loop;
+  mc_works_loop = makeRetryLoop(
+    (isRetry) => makeVideoQuestionTrial({
+      videoSrc: VIDEOS.comp_work,
+      question: `Who works hard?`,
+      choices: MC_OPTIONS,
+      pictureMap: PICTURE_MAPS.characters,
+      phaseName: 'comp_who_works',
+      isRetry,
+      audioContext: 'works',
+      correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === WHO_WORKS_CORRECT,
+      onFinish: (data) => {
+        data.response = MC_OPTIONS[data.selected_index] ?? null;
+        data.correct = data.response === WHO_WORKS_CORRECT;
+      },
+    }),
+    (data) => data.correct === true
+  );
+  replaceTimelineReference(oldMcWorksLoop, mc_works_loop);
+
+  const oldMoralityRating = dv_morality_rating;
+  dv_morality_rating = makeVideoQuestionTrial({
+    videoSrc: conditionVid('moral', true),
+    question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
+                <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
+                earns <strong>${COINS_LOW} coins</strong>?`,
+    choices: MORALITY_OPTIONS,
+    pictureMap: PICTURE_MAPS.morality,
+    phaseName: 'dv_morality_rating',
+    showQuestionAfterVideo: false,
+    onFinish: (data) => {
+      data.response_morality = MORALITY_OPTIONS[data.selected_index] ?? null;
+    },
+  });
+  replaceTimelineReference(oldMoralityRating, dv_morality_rating);
+
+  const oldResourceChoice = dv_resource_choice;
+  CHANGE_OPTIONS = [`${CHAR_HIGH} gets more`, `${CHAR_LOW} gets more`, 'They get the same'];
+  dv_resource_choice = makeVideoQuestionTrial({
+    videoSrc: conditionVid('resource', true),
+    question: `Imagine you could decide how many coins <strong>${CHAR_HIGH}</strong>
+                and <strong>${CHAR_LOW}</strong> get paid. Would you keep it the same
+                (where ${CHAR_HIGH} gets more), or would you change it?`,
+    choices: RESOURCE_OPTIONS,
+    pictureMap: PICTURE_MAPS.resourceYesNo,
+    phaseName: 'dv_resource_choice',
+    showQuestionAfterVideo: false,
+    onFinish: (data) => {
+      data.response_resource = RESOURCE_OPTIONS[data.selected_index] ?? null;
+    },
+  });
+  replaceTimelineReference(oldResourceChoice, dv_resource_choice);
+
+  const oldResourceFollowup = dv_resource_followup;
+  const newResourceFollowup = {
+    timeline: [makeVideoQuestionTrial({
+      videoSrc: conditionVid('resource2', true),
+      question: `Would you have ${CHAR_HIGH} get more, ${CHAR_LOW} get more, or have them get the same amount?`,
+      choices: CHANGE_OPTIONS,
+      pictureMap: (() => {
+        const highPic = gender === 'G' ? 'cJane' : 'cJames';
+        const lowPic = gender === 'G' ? 'cFlora' : 'cFred';
+        const bothPic = gender === 'G' ? 'cGBoth' : 'cBBoth';
+        return {
+          [CHANGE_OPTIONS[0]]: highPic,
+          [CHANGE_OPTIONS[1]]: lowPic,
+          [CHANGE_OPTIONS[2]]: bothPic
+        };
+      })(),
+      phaseName: 'dv_resource_followup',
+      showQuestionAfterVideo: false,
+      onFinish: (data) => {
+        data.response_resource_change = CHANGE_OPTIONS[data.selected_index] ?? null;
+      },
+    })],
+    conditional_function: function () {
+      const prev = jsPsych.data.get().filter({ phase: 'dv_resource_choice' }).last(1).values()[0];
+      return prev?.response_resource === 'Change it';
+    },
+  };
+  dv_resource_followup = newResourceFollowup;
+  replaceTimelineReference(oldResourceFollowup, newResourceFollowup);
+
+  const oldResourceBlock = dv_resource_block;
+  dv_resource_block = { timeline: [dv_resource_choice, dv_resource_followup] };
+  replaceTimelineReference(oldResourceBlock, dv_resource_block);
+
+  const oldHelpRating = dv_help_rating;
+  dv_help_rating = makeVideoQuestionTrial({
+    videoSrc: conditionVid('help', true),
+    question: `Do you think people like <strong>${CHAR_HIGH}</strong>, who have more coins,
+                should help people like <strong>${CHAR_LOW}</strong>, who have less coins?`,
+    choices: HELP_OPTIONS,
+    pictureMap: PICTURE_MAPS.yesno,
+    phaseName: 'dv_help_rating',
+    showQuestionAfterVideo: false,
+    onFinish: (data) => {
+      data.response_help = HELP_OPTIONS[data.selected_index] ?? null;
+    },
+  });
+  replaceTimelineReference(oldHelpRating, dv_help_rating);
+
+  const oldHelpHow = dv_help_how;
+  dv_help_how = {
+    type: jsPsychSurveyText,
+    preamble: buildVideoPreamble(conditionVid('help2', true), 'help-how',
+      `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`) +
+      `<p class="response-instruction">Please type your answer in this box:</p>`,
+    questions: [{
+      prompt: '', name: 'help_how',
+      placeholder: 'Type your ideas here…', rows: 5, required: false,
+    }],
+    data: { phase: 'dv_help_how' },
+    on_load: function () {
+      const v = document.getElementById('vid-help-how');
+      if (!v) return;
+    },
+  };
+  replaceTimelineReference(oldHelpHow, dv_help_how);
+
+  const oldHelpBlock = dv_help_block;
+  dv_help_block = {
+    timeline: [dv_help_rating, {
+      timeline: [dv_help_how],
+      conditional_function: function () {
+        const prev = jsPsych.data.get().filter({ phase: 'dv_help_rating' }).last(1).values()[0];
+        return prev?.response_help === 'Yes';
+      },
+    }]
+  };
+  replaceTimelineReference(oldHelpBlock, dv_help_block);
+
+  const oldLikeJane = dv_like_jane;
+  dv_like_jane = makeVideoQuestionTrial({
+    videoSrc: conditionVid('likeA', true),
+    question: `How much do you like <strong>${CHAR_HIGH}</strong>?`,
+    choices: LIKE_OPTIONS,
+    pictureMap: PICTURE_MAPS.like,
+    phaseName: 'dv_like_jane',
+    showQuestionAfterVideo: false,
+    onFinish: (data) => { data.response_like_jane = LIKE_OPTIONS[data.selected_index] ?? null; },
+  });
+  replaceTimelineReference(oldLikeJane, dv_like_jane);
+
+  const oldLikeFlora = dv_like_flora;
+  dv_like_flora = makeVideoQuestionTrial({
+    videoSrc: conditionVid('likeB', true),
+    question: `How much do you like <strong>${CHAR_LOW}</strong>?`,
+    choices: LIKE_OPTIONS,
+    pictureMap: PICTURE_MAPS.like,
+    phaseName: 'dv_like_flora',
+    showQuestionAfterVideo: false,
+    onFinish: (data) => { data.response_like_flora = LIKE_OPTIONS[data.selected_index] ?? null; },
+  });
+  replaceTimelineReference(oldLikeFlora, dv_like_flora);
+
+  const oldLikeBlock = dv_like_block;
+  dv_like_block = { timeline: [dv_like_jane, dv_like_flora] };
+  replaceTimelineReference(oldLikeBlock, dv_like_block);
+
+  const oldRandomizedBlocks = randomized_dv_blocks;
+  randomized_dv_blocks = jsPsych.randomization.shuffle([
+    dv_resource_block,
+    dv_help_block,
+    dv_like_block,
+  ]);
+  replaceTimelineReference(oldRandomizedBlocks, randomized_dv_blocks);
+
+  SOLUTIONS = [
+    {
+      key: 'work',
+      goodbad: `Someone said maybe ${CHAR_LOW} should work harder. What do you think about this idea?`,
+      easyhard: `How hard do you think it is for ${CHAR_LOW} to work harder?`,
+    },
+    {
+      key: 'need',
+      goodbad: `Someone said maybe ${CHAR_LOW} should just not buy what ${CHAR_LOW_PRONOUN} wants. What do you think?`,
+      easyhard: `How hard do you think it is for ${CHAR_LOW} to just not buy what ${CHAR_LOW_PRONOUN} wants?`,
+    },
+    {
+      key: 'equal',
+      goodbad: `Someone said maybe everyone should just be paid the same amount of coins. What do you think?`,
+      easyhard: `How hard do you think it is for everyone to be paid the same amount of coins?`,
+    },
+    {
+      key: 'high',
+      goodbad: `Someone said maybe ${CHAR_LOW} should ask people who have lots of coins for help. What do you think?`,
+      easyhard: `How hard do you think it is for ${CHAR_LOW} to ask people with lots of coins for help?`,
+    },
+    {
+      key: 'low',
+      goodbad: `Someone said maybe ${CHAR_LOW} should get together with others who also want more coins. What do you think?`,
+      easyhard: `How hard do you think it is for ${CHAR_LOW} to get together with others who want more coins?`,
+    },
+  ];
+
+  if (treatmentCondition === 'value') {
+    SOLUTIONS.push(
+      {
+        key: 'skill',
+        goodbad: `Someone said maybe ${CHAR_LOW} should learn to play ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
+        easyhard: `How hard is it for ${CHAR_LOW} to learn ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
+      },
+      {
+        key: 'move',
+        goodbad: `Someone said maybe ${CHAR_LOW} should move to ${COUNTRY_FIRST}, where they care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
+        easyhard: `How hard is it for ${CHAR_LOW} to move to ${COUNTRY_FIRST}?`,
+      },
+      {
+        key: 'society',
+        goodbad: `Someone said maybe ${CHAR_LOW} should make people living in ${COUNTRY_SECOND} care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
+        easyhard: `How hard is it for ${CHAR_LOW} to make people in ${COUNTRY_SECOND} care about ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
+      }
+    );
+  }
 }
 
 // Dev override for condition ID
@@ -102,9 +438,9 @@ jsPsych.data.addProperties({ gender, jobType, conditionId, treatmentCondition })
 window._currentRetryState = false;
 
 // ── Character names & coin values ───────────────────────────
-const CHAR_HIGH = gender === 'G' ? 'Jane' : 'James';
-const CHAR_LOW = gender === 'G' ? 'Flora' : 'Fred';
-const CHAR_LOW_PRONOUN = gender === 'G' ? 'she' : 'he';
+let CHAR_HIGH = gender === 'G' ? 'Jane' : 'James';
+let CHAR_LOW = gender === 'G' ? 'Flora' : 'Fred';
+let CHAR_LOW_PRONOUN = gender === 'G' ? 'she' : 'he';
 const COINS_HIGH = 10;
 const COINS_LOW = 5;
 
@@ -430,7 +766,12 @@ function makeVideoQuestionTrial({
 }) {
   // Unique ID so multiple video trials on the same page don't clash
   const uid = 'vq_' + Math.random().toString(36).slice(2, 8);
-  const hasVideo = Boolean(videoSrc);
+  const hasVideo = Boolean(typeof videoSrc === 'function' ? videoSrc() : videoSrc);
+
+  const getResolvedVideoSrc = () => typeof videoSrc === 'function' ? videoSrc() : videoSrc;
+  const getResolvedQuestion = () => typeof question === 'function' ? question() : question;
+  const getResolvedChoices = () => typeof choices === 'function' ? choices() : choices;
+  const getResolvedPictureMap = () => typeof pictureMap === 'function' ? pictureMap() : pictureMap;
 
   return {
     type: jsPsychHtmlButtonResponse,
@@ -459,8 +800,10 @@ function makeVideoQuestionTrial({
           <div id="coin-display-${uid}" class="coin-selected-display"></div>
           <button class="submit-answer-btn" id="submit-${uid}" disabled>Next</button>`;
       } else {
-        const choiceBtns = choices.map((c, i) => {
-          const pictureName = pictureMap ? pictureMap[c] : null;
+        const resolvedChoices = getResolvedChoices();
+        const resolvedPictureMap = getResolvedPictureMap();
+        const choiceBtns = resolvedChoices.map((c, i) => {
+          const pictureName = resolvedPictureMap ? resolvedPictureMap[c] : null;
           if (pictureName) {
             return `<button class="choice-btn" data-index="${i}">
                       <img src="${PICTURES_BASE_URL}${pictureName}.png" alt="${c}" class="choice-picture">
@@ -478,7 +821,7 @@ function makeVideoQuestionTrial({
       const videoMarkup = hasVideo ? `
         <div class="video-container">
           <video id="vid-${uid}" width="960" playsinline muted>
-            <source src="${videoSrc}" type="video/mp4">
+          <source src="${getResolvedVideoSrc()}" type="video/mp4">
             Your browser does not support video playback.
           </video>
           <button class="replay-btn" id="replay-${uid}" style="display: none;">↺ Replay video</button>
@@ -497,7 +840,7 @@ function makeVideoQuestionTrial({
         </div>
         <div class="video-question-wrap">
           ${videoMarkup}
-          <div class="question-text${hasVideo && showQuestionAfterVideo ? ' hidden-question' : ''}" id="question-${uid}">${question}</div>
+          <div class="question-text${hasVideo && showQuestionAfterVideo ? ' hidden-question' : ''}" id="question-${uid}">${getResolvedQuestion()}</div>
           <div id="answers-${uid}" class="answer-area${(hasVideo && !showAnswersImmediately) ? ' hidden-answers' : ''}">
             ${answerHTML}
           </div>
@@ -939,10 +1282,10 @@ const zazz_check_loop2 = makeRetryLoop(
 // ============================================================
 // 4.  CHARA1 → Comp check: How many coins does Jane earn?
 // ============================================================
-const jane_coins_loop = makeRetryLoop(
+let jane_coins_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.chara1,
-    question: `How many coins does <strong>${CHAR_HIGH}</strong> earn per week?`,
+    videoSrc: () => conditionVid('chara1', true),
+    question: () => `How many coins does <strong>${CHAR_HIGH}</strong> earn per week?`,
     phaseName: 'comp_coins_jane',
     isRetry,
     coinMode: true,
@@ -960,10 +1303,10 @@ const jane_coins_loop = makeRetryLoop(
 // ============================================================
 // 5.  CHARA2 → Comp check: How many coins does Flora earn?
 // ============================================================
-const flora_coins_loop = makeRetryLoop(
+let flora_coins_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.chara2,
-    question: `How many coins does <strong>${CHAR_LOW}</strong> earn per week?`,
+    videoSrc: () => conditionVid('chara2', true),
+    question: () => `How many coins does <strong>${CHAR_LOW}</strong> earn per week?`,
     phaseName: 'comp_coins_flora',
     isRetry,
     coinMode: true,
@@ -981,15 +1324,15 @@ const flora_coins_loop = makeRetryLoop(
 // ============================================================
 // 6–8.  MC comp checks (one per page, each retries)
 // ============================================================
-const MC_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Both'];
+let MC_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Both'];
 
 // Who lives in the country that loves basketball?
-const mc_lives_loop = makeRetryLoop(
+let mc_lives_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.comp_country,
-    question: `Who lives in the country that loves ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
-    choices: MC_OPTIONS,
-    pictureMap: PICTURE_MAPS.characters,
+    videoSrc: () => conditionVid('comp_country', false),
+    question: () => `Who lives in the country that loves ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
+    choices: () => MC_OPTIONS,
+    pictureMap: () => PICTURE_MAPS.characters,
     phaseName: 'comp_who_lives',
     isRetry,
     audioContext: 'lives',
@@ -1008,14 +1351,14 @@ const mc_lives_loop = makeRetryLoop(
 );
 
 // Who earns more coins?
-const EARNS_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Same'];
+let EARNS_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Same'];
 
-const mc_earns_loop = makeRetryLoop(
+let mc_earns_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.comp_coins,
-    question: `Who earns more coins?`,
-    choices: EARNS_OPTIONS,
-    pictureMap: PICTURE_MAPS.characters,
+    videoSrc: () => conditionVid('comp_coins', false),
+    question: () => `Who earns more coins?`,
+    choices: () => EARNS_OPTIONS,
+    pictureMap: () => PICTURE_MAPS.characters,
     phaseName: 'comp_who_earns',
     isRetry,
     correctFn: ({ selectedIndex }) => EARNS_OPTIONS[selectedIndex] === CHAR_HIGH,
@@ -1031,14 +1374,14 @@ const mc_earns_loop = makeRetryLoop(
 //   merit   → Jane/James only  (CHAR_HIGH)
 //   value   → Both work hard
 //   control → Both work hard
-const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, value: 'Both', control: 'Both' }[treatmentCondition];
+let WHO_WORKS_CORRECT = { merit: CHAR_HIGH, value: 'Both', control: 'Both' }[treatmentCondition];
 
-const mc_works_loop = makeRetryLoop(
+let mc_works_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.comp_work,
-    question: `Who works hard?`,
-    choices: MC_OPTIONS,
-    pictureMap: PICTURE_MAPS.characters,
+    videoSrc: () => conditionVid('comp_work', false),
+    question: () => `Who works hard?`,
+    choices: () => MC_OPTIONS,
+    pictureMap: () => PICTURE_MAPS.characters,
     phaseName: 'comp_who_works',
     isRetry,
     audioContext: 'works',
@@ -1057,9 +1400,9 @@ const mc_works_loop = makeRetryLoop(
 // ============================================================
 const MORALITY_OPTIONS = ['Very not ok', 'A little not ok', 'A little ok', 'Very ok'];
 
-const dv_morality_rating = makeVideoQuestionTrial({
+let dv_morality_rating = makeVideoQuestionTrial({
   videoSrc: conditionVid('moral', true),
-  question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
+  question: () => `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
               <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
               earns <strong>${COINS_LOW} coins</strong>?`,
   choices: MORALITY_OPTIONS,
@@ -1134,9 +1477,9 @@ const dv_morality_openended = {
 // ── 11a. Resource Distribution ───────────────────────────────
 const RESOURCE_OPTIONS = ['Keep it', 'Change it'];
 
-const dv_resource_choice = makeVideoQuestionTrial({
+let dv_resource_choice = makeVideoQuestionTrial({
   videoSrc: conditionVid('resource', true),
-  question: `Imagine you could decide how many coins <strong>${CHAR_HIGH}</strong>
+  question: () => `Imagine you could decide how many coins <strong>${CHAR_HIGH}</strong>
               and <strong>${CHAR_LOW}</strong> get paid. Would you keep it the same
               (where ${CHAR_HIGH} gets more), or would you change it?`,
   choices: RESOURCE_OPTIONS,
@@ -1148,7 +1491,7 @@ const dv_resource_choice = makeVideoQuestionTrial({
   },
 });
 
-const CHANGE_OPTIONS = [`${CHAR_HIGH} gets more`, `${CHAR_LOW} gets more`, 'They get the same'];
+let CHANGE_OPTIONS = [`${CHAR_HIGH} gets more`, `${CHAR_LOW} gets more`, 'They get the same'];
 
 const getResourceChangePictureMap = () => {
   const highPic = gender === 'G' ? 'cJane' : 'cJames';
@@ -1161,12 +1504,12 @@ const getResourceChangePictureMap = () => {
   };
 };
 
-const dv_resource_followup = {
+let dv_resource_followup = {
   timeline: [makeVideoQuestionTrial({
     videoSrc: conditionVid('resource2', true),
-    question: `Would you have ${CHAR_HIGH} get more, ${CHAR_LOW} get more, or have them get the same amount?`,
-    choices: CHANGE_OPTIONS,
-    pictureMap: getResourceChangePictureMap(),
+    question: () => `Would you have ${CHAR_HIGH} get more, ${CHAR_LOW} get more, or have them get the same amount?`,
+    choices: () => CHANGE_OPTIONS,
+    pictureMap: () => getResourceChangePictureMap(),
     phaseName: 'dv_resource_followup',
     showQuestionAfterVideo: false,
     onFinish: (data) => {
@@ -1179,14 +1522,14 @@ const dv_resource_followup = {
   },
 };
 
-const dv_resource_block = { timeline: [dv_resource_choice, dv_resource_followup] };
+let dv_resource_block = { timeline: [dv_resource_choice, dv_resource_followup] };
 
 // ── 11b. Help ────────────────────────────────────────────────
 const HELP_OPTIONS = ['Yes', 'No'];
 
-const dv_help_rating = makeVideoQuestionTrial({
+let dv_help_rating = makeVideoQuestionTrial({
   videoSrc: conditionVid('help', true),
-  question: `Do you think people like <strong>${CHAR_HIGH}</strong>, who have more coins,
+  question: () => `Do you think people like <strong>${CHAR_HIGH}</strong>, who have more coins,
               should help people like <strong>${CHAR_LOW}</strong>, who have less coins?`,
   choices: HELP_OPTIONS,
   pictureMap: PICTURE_MAPS.yesno,
@@ -1197,9 +1540,9 @@ const dv_help_rating = makeVideoQuestionTrial({
   },
 });
 
-const dv_help_how = {
+let dv_help_how = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(conditionVid('help2', true), 'help-how',
+  preamble: () => buildVideoPreamble(conditionVid('help2', true), 'help-how',
     `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`) +
     `<p class="response-instruction">Please type your answer in this box:</p>`,
   questions: [{
@@ -1213,7 +1556,7 @@ const dv_help_how = {
   },
 };
 
-const dv_help_block = {
+let dv_help_block = {
   timeline: [dv_help_rating, {
     timeline: [dv_help_how],
     conditional_function: function () {
@@ -1226,9 +1569,9 @@ const dv_help_block = {
 // ── 11c. Like ────────────────────────────────────────────────
 const LIKE_OPTIONS = ['Not at all', 'Small amount', 'Medium amount', 'Large amount'];
 
-const dv_like_jane = makeVideoQuestionTrial({
+let dv_like_jane = makeVideoQuestionTrial({
   videoSrc: conditionVid('likeA', true),
-  question: `How much do you like <strong>${CHAR_HIGH}</strong>?`,
+  question: () => `How much do you like <strong>${CHAR_HIGH}</strong>?`,
   choices: LIKE_OPTIONS,
   pictureMap: PICTURE_MAPS.like,
   phaseName: 'dv_like_jane',
@@ -1236,9 +1579,9 @@ const dv_like_jane = makeVideoQuestionTrial({
   onFinish: (data) => { data.response_like_jane = LIKE_OPTIONS[data.selected_index] ?? null; },
 });
 
-const dv_like_flora = makeVideoQuestionTrial({
+let dv_like_flora = makeVideoQuestionTrial({
   videoSrc: conditionVid('likeB', true),
-  question: `How much do you like <strong>${CHAR_LOW}</strong>?`,
+  question: () => `How much do you like <strong>${CHAR_LOW}</strong>?`,
   choices: LIKE_OPTIONS,
   pictureMap: PICTURE_MAPS.like,
   phaseName: 'dv_like_flora',
@@ -1246,10 +1589,10 @@ const dv_like_flora = makeVideoQuestionTrial({
   onFinish: (data) => { data.response_like_flora = LIKE_OPTIONS[data.selected_index] ?? null; },
 });
 
-const dv_like_block = { timeline: [dv_like_jane, dv_like_flora] };
+let dv_like_block = { timeline: [dv_like_jane, dv_like_flora] };
 
 // ── Shuffle the 3 blocks ──────────────────────────────────────
-const randomized_dv_blocks = jsPsych.randomization.shuffle([
+let randomized_dv_blocks = jsPsych.randomization.shuffle([
   dv_resource_block,
   dv_help_block,
   dv_like_block,
@@ -1259,7 +1602,7 @@ const randomized_dv_blocks = jsPsych.randomization.shuffle([
 // ============================================================
 // 12–14.  SOLUTION DVs  (solution video, always last)
 // ============================================================
-const SOLUTIONS = [
+let SOLUTIONS = [
   {
     key: 'work',
     goodbad: `Someone said maybe ${CHAR_LOW} should work harder. What do you think about this idea?`,
@@ -1639,67 +1982,68 @@ var bot_exit = {
 };
 
 const demographics_trial = {
-  type: jsPsychHtmlButtonResponse,
+  type: jsPsychSurveyHtmlForm,
   css_classes: 'btn-auto-survey',
-  stimulus: `
+  preamble: `
     <div class="instruction-text" style="max-width: 900px; margin: 0 auto; text-align: left;">
       <h2>Demographics</h2>
-      <form id="demographics-form">
-        <!-- Hidden bot-check field placed off-screen to catch autofill/bot responses -->
-        <input id="bot_check" name="bot_check" type="text" autocomplete="off" style="position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;" />
+    </div>`,
+  html: `
+    <div id="demographics-form" style="max-width: 900px; margin: 0 auto; text-align: left;">
+      <input id="bot_check" name="bot_check" type="text" autocomplete="off" style="position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;" />
 
-        <div style="margin-bottom: 18px;">
-          <label for="age"><strong>1. Please indicate your age:</strong></label><br>
-          <input id="age" name="age" type="number" min="18" max="120" style="width: 170px; margin-top: 8px;" required />
-        </div>
+      <div style="margin-bottom: 18px;">
+        <label for="age"><strong>1. Please indicate your age:</strong></label><br>
+        <input id="age" name="age" type="number" min="18" max="120" style="width: 170px; margin-top: 8px;" required />
+      </div>
 
-        <div style="margin-bottom: 18px;">
-          <p style="margin: 0 0 8px 0;"><strong>2. Please indicate your gender:</strong></p>
-          <label><input type="radio" name="gender" value="Male" required /> Male</label><br>
-          <label><input type="radio" name="gender" value="Female" /> Female</label><br>
-          <label><input type="radio" name="gender" value="Non-binary or third-gender" /> Non-binary or third-gender</label><br>
-          <label><input type="radio" name="gender" value="Prefer not to say" /> Prefer not to say</label>
-        </div>
+      <div style="margin-bottom: 18px;">
+        <p style="margin: 0 0 8px 0;"><strong>2. Please indicate your gender:</strong></p>
+        <label><input type="radio" name="gender" value="Male" required /> Male</label><br>
+        <label><input type="radio" name="gender" value="Female" /> Female</label><br>
+        <label><input type="radio" name="gender" value="Non-binary or third-gender" /> Non-binary or third-gender</label><br>
+        <label><input type="radio" name="gender" value="Prefer not to say" /> Prefer not to say</label>
+      </div>
 
-        <div style="margin-bottom: 18px;">
-          <p style="margin: 0 0 8px 0;"><strong>3. Please indicate your race/ethnicity (select all that apply):</strong></p>
-          <label><input type="checkbox" name="race" value="Asian or Asian American" /> Asian or Asian American</label><br>
-          <label><input type="checkbox" name="race" value="Black or African American" /> Black or African American</label><br>
-          <label><input type="checkbox" name="race" value="Hispanic or Latino" /> Hispanic or Latino</label><br>
-          <label><input type="checkbox" name="race" value="Middle Eastern" /> Middle Eastern</label><br>
-          <label><input type="checkbox" name="race" value="Native American" /> Native American</label><br>
-          <label><input type="checkbox" name="race" value="Native Hawaiian or Pacific Islander" /> Native Hawaiian or Pacific Islander</label><br>
-          <label><input type="checkbox" name="race" value="White or Caucasian" /> White or Caucasian</label><br>
-          <label><input type="checkbox" name="race" value="Other" /> Other</label>
-          <input id="race-other" name="race_other" type="text" placeholder="Please specify" style="margin-left: 8px; width: 220px;" />
-          <br>
-          <label><input type="checkbox" name="race" value="Prefer not to say" /> Prefer not to say</label>
-        </div>
+      <div style="margin-bottom: 18px;">
+        <p style="margin: 0 0 8px 0;"><strong>3. Please indicate your race/ethnicity (select all that apply):</strong></p>
+        <label><input type="checkbox" name="race" value="Asian or Asian American" /> Asian or Asian American</label><br>
+        <label><input type="checkbox" name="race" value="Black or African American" /> Black or African American</label><br>
+        <label><input type="checkbox" name="race" value="Hispanic or Latino" /> Hispanic or Latino</label><br>
+        <label><input type="checkbox" name="race" value="Middle Eastern" /> Middle Eastern</label><br>
+        <label><input type="checkbox" name="race" value="Native American" /> Native American</label><br>
+        <label><input type="checkbox" name="race" value="Native Hawaiian or Pacific Islander" /> Native Hawaiian or Pacific Islander</label><br>
+        <label><input type="checkbox" name="race" value="White or Caucasian" /> White or Caucasian</label><br>
+        <label><input type="checkbox" name="race" value="Other" /> Other</label>
+        <input id="race-other" name="race_other" type="text" placeholder="Please specify" style="margin-left: 8px; width: 220px;" />
+        <br>
+        <label><input type="checkbox" name="race" value="Prefer not to say" /> Prefer not to say</label>
+      </div>
 
-        <div style="margin-bottom: 18px;">
-          <p style="margin: 0 0 8px 0;"><strong>4. What is the highest level of education you've completed?</strong></p>
-          <label><input type="radio" name="education" value="Less than high school" required /> Less than high school</label><br>
-          <label><input type="radio" name="education" value="High School" /> High School</label><br>
-          <label><input type="radio" name="education" value="Some college" /> Some college</label><br>
-          <label><input type="radio" name="education" value="Associate degree" /> Associate degree</label><br>
-          <label><input type="radio" name="education" value="Bachelor's degree" /> Bachelor's degree</label><br>
-          <label><input type="radio" name="education" value="Master's degree" /> Master's degree</label><br>
-          <label><input type="radio" name="education" value="Professional degree" /> Professional degree</label><br>
-          <label><input type="radio" name="education" value="Doctorate" /> Doctorate</label><br>
-          <label><input type="radio" name="education" value="Prefer not to say" /> Prefer not to say</label>
-        </div>
+      <div style="margin-bottom: 18px;">
+        <p style="margin: 0 0 8px 0;"><strong>4. What is the highest level of education you've completed?</strong></p>
+        <label><input type="radio" name="education" value="Less than high school" required /> Less than high school</label><br>
+        <label><input type="radio" name="education" value="High School" /> High School</label><br>
+        <label><input type="radio" name="education" value="Some college" /> Some college</label><br>
+        <label><input type="radio" name="education" value="Associate degree" /> Associate degree</label><br>
+        <label><input type="radio" name="education" value="Bachelor's degree" /> Bachelor's degree</label><br>
+        <label><input type="radio" name="education" value="Master's degree" /> Master's degree</label><br>
+        <label><input type="radio" name="education" value="Professional degree" /> Professional degree</label><br>
+        <label><input type="radio" name="education" value="Doctorate" /> Doctorate</label><br>
+        <label><input type="radio" name="education" value="Prefer not to say" /> Prefer not to say</label>
+      </div>
 
-        <div style="margin-bottom: 18px;">
-          <p style="margin: 0 0 8px 0;"><strong>5. Please indicate your political affiliation:</strong></p>
-          <label><input type="radio" name="political_affiliation" value="Democrat" required /> Democrat</label><br>
-          <label><input type="radio" name="political_affiliation" value="Republican" /> Republican</label><br>
-          <label><input type="radio" name="political_affiliation" value="Independent" /> Independent</label><br>
-          <label><input type="radio" name="political_affiliation" value="Prefer not to say" /> Prefer not to say</label>
-        </div>
+      <div style="margin-bottom: 18px;">
+        <p style="margin: 0 0 8px 0;"><strong>5. Please indicate your political affiliation:</strong></p>
+        <label><input type="radio" name="political_affiliation" value="Democrat" required /> Democrat</label><br>
+        <label><input type="radio" name="political_affiliation" value="Republican" /> Republican</label><br>
+        <label><input type="radio" name="political_affiliation" value="Independent" /> Independent</label><br>
+        <label><input type="radio" name="political_affiliation" value="Prefer not to say" /> Prefer not to say</label>
+      </div>
 
-        <div style="margin-bottom: 18px;">
-          <p style="margin: 0 0 8px 0;"><strong>6. Overall, what would be the best description of your political views?</strong></p>
-          <div style="display:flex; flex-direction:column; gap:6px;">
+      <div style="margin-bottom: 18px;">
+        <p style="margin: 0 0 8px 0;"><strong>6. Overall, what would be the best description of your political views?</strong></p>
+        <div style="display:flex; flex-direction:column; gap:6px;">
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="flex:0 0 auto; width:140px;">Very left-leaning</span>
             <div style="flex:1 1 auto; display:flex; flex-direction:column; gap:6px;">
@@ -1718,10 +2062,9 @@ const demographics_trial = {
           </div>
           <div style="font-size: 0.9em; color: #555; margin-top: 6px;">Selected value: <span id="political-view-value">4</span></div>
         </div>
-        </div>
-      </form>
+      </div>
     </div>`,
-  choices: ['Continue →'],
+  button_label: 'Continue →',
   data: { phase: 'demographics' },
   on_load: function () {
     const range = document.querySelector('input[name="political_views"]');
@@ -1732,15 +2075,10 @@ const demographics_trial = {
       updateValue();
     }
   },
-  on_finish: function () {
-    const form = document.getElementById('demographics-form');
-    if (!form) return;
-
-    // Bot-check: read the hidden off-screen field that automated tools may fill
-    const botEl = document.getElementById('bot_check');
-    const botVal = botEl ? (botEl.value || '').trim() : '';
+  on_finish: function (data) {
+    const response = data.response || {};
+    const botVal = (response.bot_check || '').trim();
     if (botVal) {
-      // Mark bot detected and end study / redirect
       jsPsych.data.addProperties({ bot_detected: true, bot_check: botVal });
       alert('Automated response detected. The study will end.');
 
@@ -1754,33 +2092,20 @@ const demographics_trial = {
       return;
     }
 
-    const formData = new FormData(form);
-    const response = Object.fromEntries(formData.entries());
-    const selectedRace = Array.from(form.querySelectorAll('input[name="race"]:checked')).map((el) => el.value);
-    const otherRace = (formData.get('race_other') || '').trim();
+    const raceValues = Array.isArray(response.race) ? response.race : (response.race ? [response.race] : []);
+    const selectedRace = [...raceValues];
+    const otherRace = (response.race_other || '').trim();
     if (otherRace) selectedRace.push(otherRace);
 
-    const age = formData.get('age');
-    const genderValue = formData.get('gender') || 'Prefer not to say';
-    const genderSelection = (genderValue || 'Prefer not to say').toLowerCase();
-
-    if (genderSelection === 'male') {
-      gender = 'B';
-      genderRaw = 'male';
-    } else {
-      gender = 'G';
-      genderRaw = genderSelection === 'female' ? 'female' : 'prefer_not_to_say';
-    }
-    conditionId = DEV_CONDITION_ID || (gender + jobType);
+    const age = response.age;
+    applyGenderFromDemographics({ gender: response.gender || 'Prefer not to say' });
 
     jsPsych.data.addProperties({
-      gender,
-      genderRaw,
       age,
       race_ethnicity: selectedRace.join('; '),
-      education: formData.get('education') || '',
-      political_affiliation: formData.get('political_affiliation') || '',
-      political_views: formData.get('political_views') || '',
+      education: response.education || '',
+      political_affiliation: response.political_affiliation || '',
+      political_views: response.political_views || '',
       conditionId,
       jobType,
     });
@@ -1793,31 +2118,32 @@ const timeline = [
   preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
-  
+
   // ── Comp checks ──────────────────────────────────────────
-    zazz_check_loop,       // intro video  → Zazz question
-    ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
-  jane_coins_loop,       // chara1 video → Jane's coins
-  flora_coins_loop,      // chara2 video → Flora's coins
-  mc_lives_loop,         // charaboth    → who lives there
-  mc_works_loop,         // charaboth    → who works hard
-  mc_earns_loop,         // charaboth    → who earns more
-  
+  zazz_check_loop,
+  ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
+  jane_coins_loop,
+
+
+  flora_coins_loop,
+  mc_lives_loop,
+  mc_works_loop,
+  mc_earns_loop,
+
   // ── Morality (always first DV) ───────────────────────────
   dv_morality_rating,
   dv_morality_openended,
-  
+
   // ── Resource / Help / Like (randomized order) ────────────
   ...randomized_dv_blocks,
-  
+
   // ── Solutions (always last) ──────────────────────────────
   sol_intro,
   ...dv_solutions_goodbad_trials,
   soldif_intro,
   ...dv_solutions_easyhard_trials,
 
-  
-  // ── Inequality block (everybody)
+  // ── Inequality block (everybody) ──────────────────────────
   eq_intro,
   eq_rich,
   eq_poor,
@@ -1825,11 +2151,11 @@ const timeline = [
   eqgen_intro,
   ...eqgen_random_trials,
 
-  
-  // ── End ───────────────────────────────────────────────
 
+  // ── End ───────────────────────────────────────────────
   debrief,
 ];
+window.__studyTimeline = timeline;
 
 jatos.onLoad(function () {
   PROLIFIC_PID = jatos.urlQueryParameters.PROLIFIC_PID;
