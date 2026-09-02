@@ -124,3 +124,14 @@
 {"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788297545365}
 {"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"013d7a05fbe3d3ae6531f78dc1e3f7b5c8d522e249c2b82b3bc8f703d9fa0a8d","timestamp":1788297581565}
 {"msg":"Finished study run","workerId":1,"timestamp":1788297581577}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1788320541966}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788320542201}
+{"msg":"Finish abandoned study","workerId":2,"timestamp":1788320565375}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1788320565380}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788320565562}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"f2a146d5c23bc99bf94a65ce5d4c0374d259d022b129b67f78afc6b43f10a968","timestamp":1788320583706}
+{"msg":"Finished study run","workerId":1,"timestamp":1788320583714}
+{"msg":"Started study run with Jatos worker","batchId":1,"studyCode":"QbX9pwCcKIC","workerId":1,"timestamp":1788320640589}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788320640773}
+{"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"59c0329bbd2d4eef128faef6a7314f1b9054a6043d334b9bd575c4fac61abbdf","timestamp":1788320711057}
+{"msg":"Finished study run","workerId":1,"timestamp":1788320711069}

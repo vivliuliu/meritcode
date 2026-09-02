@@ -2007,17 +2007,17 @@ const demographics_trial = {
 
       <div style="margin-bottom: 18px;">
         <p style="margin: 0 0 8px 0;"><strong>3. Please indicate your race/ethnicity (select all that apply):</strong></p>
-        <label><input type="checkbox" name="race" value="Asian or Asian American" /> Asian or Asian American</label><br>
-        <label><input type="checkbox" name="race" value="Black or African American" /> Black or African American</label><br>
-        <label><input type="checkbox" name="race" value="Hispanic or Latino" /> Hispanic or Latino</label><br>
-        <label><input type="checkbox" name="race" value="Middle Eastern" /> Middle Eastern</label><br>
-        <label><input type="checkbox" name="race" value="Native American" /> Native American</label><br>
-        <label><input type="checkbox" name="race" value="Native Hawaiian or Pacific Islander" /> Native Hawaiian or Pacific Islander</label><br>
-        <label><input type="checkbox" name="race" value="White or Caucasian" /> White or Caucasian</label><br>
-        <label><input type="checkbox" name="race" value="Other" /> Other</label>
+        <label><input type="checkbox" name="race_asian" value="Asian or Asian American" /> Asian or Asian American</label><br>
+        <label><input type="checkbox" name="race_black" value="Black or African American" /> Black or African American</label><br>
+        <label><input type="checkbox" name="race_hispanic" value="Hispanic or Latino" /> Hispanic or Latino</label><br>
+        <label><input type="checkbox" name="race_middleeastern" value="Middle Eastern" /> Middle Eastern</label><br>
+        <label><input type="checkbox" name="race_nativeamerican" value="Native American" /> Native American</label><br>
+        <label><input type="checkbox" name="race_pacificislander" value="Native Hawaiian or Pacific Islander" /> Native Hawaiian or Pacific Islander</label><br>
+        <label><input type="checkbox" name="race_white" value="White or Caucasian" /> White or Caucasian</label><br>
+        <label><input type="checkbox" name="race_other_selected" value="Other" /> Other</label>
         <input id="race-other" name="race_other" type="text" placeholder="Please specify" style="margin-left: 8px; width: 220px;" />
         <br>
-        <label><input type="checkbox" name="race" value="Prefer not to say" /> Prefer not to say</label>
+        <label><input type="checkbox" name="race_prefernotsay" value="Prefer not to say" /> Prefer not to say</label>
       </div>
 
       <div style="margin-bottom: 18px;">
@@ -2092,8 +2092,17 @@ const demographics_trial = {
       return;
     }
 
-    const raceValues = Array.isArray(response.race) ? response.race : (response.race ? [response.race] : []);
-    const selectedRace = [...raceValues];
+    // Each race checkbox has its own unique `name`, so each one gets its own
+    // key in `response`. Rebuild the semicolon-joined list from whichever
+    // ones came through with a truthy value (checked boxes carry their
+    // `value` string; unchecked ones are absent or empty).
+    const raceCheckboxNames = [
+      'race_asian', 'race_black', 'race_hispanic', 'race_middleeastern',
+      'race_nativeamerican', 'race_pacificislander', 'race_white', 'race_prefernotsay',
+    ];
+    const selectedRace = raceCheckboxNames
+      .filter((name) => response[name])
+      .map((name) => response[name]);
     const otherRace = (response.race_other || '').trim();
     if (otherRace) selectedRace.push(otherRace);
 
@@ -2119,12 +2128,12 @@ const timeline = [
   welcome,
   general_intro,
 
+
+
   // ── Comp checks ──────────────────────────────────────────
   zazz_check_loop,
   ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
   jane_coins_loop,
-
-
   flora_coins_loop,
   mc_lives_loop,
   mc_works_loop,
@@ -2150,7 +2159,6 @@ const timeline = [
   ...eq_everyday_random_trials,
   eqgen_intro,
   ...eqgen_random_trials,
-
 
   // ── End ───────────────────────────────────────────────
   debrief,
