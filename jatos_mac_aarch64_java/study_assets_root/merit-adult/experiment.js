@@ -1158,7 +1158,7 @@ const welcome = {
       <h2>Welcome to the study!</h2>
       <p>You will watch some short videos and answer questions about them.</p>
       <p>Please keep your <strong>sound on</strong> and read everything carefully.</p>
-      <p>The study takes approximately <strong>15–20 minutes</strong>.</p>
+      <p>The study takes approximately <strong>15 minutes</strong>.</p>
     </div>`,
   choices: ['Begin →'],
   data: { phase: 'welcome' },
