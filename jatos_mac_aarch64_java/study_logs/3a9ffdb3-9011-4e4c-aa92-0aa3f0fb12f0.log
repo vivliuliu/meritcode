@@ -1,0 +1,43 @@
+
+{"msg":"Initial entry","timestamp":1794862082400,"studyUuid":"3a9ffdb3-9011-4e4c-aa92-0aa3f0fb12f0","serversMac":"F2-23-D1-F7-99-2E","hashFunction":"SHA-256"}
+{"msg":"Created study","userName":"Admin","timestamp":1794862082419}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1794862229306}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1795015892070}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1795017189663}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796220002130}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796220132260}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796262983521}
+{"msg":"Finished study run","workerId":1,"timestamp":1796263165708}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796263167423}
+{"msg":"Finished study run","workerId":1,"timestamp":1796263172841}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796263174348}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796263215421}
+{"msg":"Finished study run","workerId":1,"timestamp":1796263258094}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796263260358}
+{"msg":"Finished study run","workerId":1,"timestamp":1796263331748}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796263333379}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796263632423}
+{"msg":"Replaced component result data","componentUuid":"01408051-d2d9-4888-9a14-131989edd392","workerId":1,"dataHash":"baee1110b4b064199129564ef7490cb6aa517c89dbc89f324113ad833a50ea3e","timestamp":1796263652913}
+{"msg":"Finished study run","workerId":1,"timestamp":1796263656954}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796313151727}
+{"msg":"Finished study run","workerId":1,"timestamp":1796313190793}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796313195129}
+{"msg":"Finished study run","workerId":1,"timestamp":1796313211506}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796313215320}
+{"msg":"Finished study run","workerId":1,"timestamp":1796313305300}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796313306641}
+{"msg":"Finished study run","workerId":1,"timestamp":1796313367233}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796313368523}
+{"msg":"Replaced component result data","componentUuid":"01408051-d2d9-4888-9a14-131989edd392","workerId":1,"dataHash":"d057d3a7db3d2400624886ed5eca0d63ba35a51c03e9c2795062c1f9550bc15e","timestamp":1796313397099}
+{"msg":"Finished study run","workerId":1,"timestamp":1796313401228}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796331054509}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796331118176}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796331323767}
+{"msg":"Finished study run","workerId":1,"timestamp":1796331432962}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796331434433}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1796331441689}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796331441704}
+{"msg":"Finished study run","workerId":1,"timestamp":1796331499649}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796331500859}
+{"msg":"Replaced component result data","componentUuid":"01408051-d2d9-4888-9a14-131989edd392","workerId":1,"dataHash":"6e0980027349a49dcdf9308ed112d4cb204d9572ff726b700522ffcacb25e985","timestamp":1796331555501}
+{"msg":"Finished study run","workerId":1,"timestamp":1796331559536}

@@ -7,19 +7,14 @@ jspsych-experiment/
 ├── index.html        ← Open this in browser to run
 ├── experiment.js     ← All experiment logic lives here
 ├── style.css         ← Visual styling
-├── videos/
-│   ├── intro_merit.mp4
-│   ├── intro_society.mp4
-│   └── intro_control.mp4
 └── README.md
 ```
 
+Audio, pictures, and videos are loaded from `vivliuliu/merit2-stim`.
+
 ## Quick Start
 
-1. **Add your videos** to the `/videos/` folder — name them exactly:
-   - `intro_merit.mp4`
-   - `intro_society.mp4`
-   - `intro_control.mp4`
+1. Make `vivliuliu/merit2-stim` publicly readable. The experiment loads media from its `main` branch.
 
 2. **Serve locally** (required — browsers block local video files):
    - In VS Code: install the **Live Server** extension, right-click `index.html` → *Open with Live Server*
@@ -31,35 +26,39 @@ jspsych-experiment/
 
 ## Conditions
 
-Participants are randomly assigned at runtime to one of three conditions:
+Participants are randomly assigned to one of four treatment conditions and one of three job types:
 
-| Condition | Video | Narrative |
-|-----------|-------|-----------|
-| `merit`   | `intro_merit.mp4`   | Character A earns more because they work harder |
-| `society` | `intro_society.mp4` | Character A earns more due to structural/social reasons |
-| `control` | `intro_control.mp4` | No explanation given for the earnings difference |
+| Assignment | Values |
+|------------|--------|
+| Treatment | `moral`, `leader`, `capital`, `difficult` |
+| Job type | `T`, `C`, `P` |
 
-The assigned condition is saved in **every row** of the output data.
+Videos are organized by participant gender and job type:
+
+| Job type | Girl folder | Boy folder |
+|----------|-------------|------------|
+| `T` | `1_GT` | `4_BT` |
+| `C` | `2_GC` | `5_BC` |
+| `P` | `3_GP` | `6_BP` |
+
+Both assignments are saved in **every row** of the output data.
 
 ---
 
 ## Comprehension Checks
 
-### Coin Check (numeric input)
+### Coin Checks (numeric input)
 - Character A = **10 coins** (correct answer)
 - Character B = **5 coins** (correct answer)
 - Wrong → shown error message + asked to try again (infinite retry)
 
-### Multiple-Choice Check (3 questions, all required)
+### Multiple-Choice Checks
 | Question | Correct Answer |
 |----------|----------------|
-| Who lives in the country? | Both |
-| Who earns more coins? | Character A |
-| Who works hard? | Character A |
+| Which country cares more about wibbling? | The higher-earning character's country |
+| Who earns more coins? | The higher-earning character |
 
-> **Note:** If the `society` condition implies a different answer for "who works hard," update `MC_CORRECT.who_works` in `experiment.js` around line 145.
-
-Both checks loop until all answers are correct.
+Comprehension checks retry until answered correctly. Job-type-specific checks are not included.
 
 ---
 

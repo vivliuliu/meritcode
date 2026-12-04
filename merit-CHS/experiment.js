@@ -119,10 +119,11 @@ const CHAR_LOW_PRONOUN = gender === 'G' ? 'she' : 'he';
 const COINS_HIGH = 10;
 const COINS_LOW = 5;
 
-// ── Local media paths ────────────────────────────────────────
-const ASSET_ROOT = './stimuli';
+// ── Media paths (all stimuli loaded from the public GitHub repo) ─────────────────────
+const ASSET_ROOT = 'https://raw.githubusercontent.com/vivliuliu/merit2-stim/main';
 const VIDEO_BASE_URL = `${ASSET_ROOT}/videos/`;
 const PICTURE_BASE_URL = `${ASSET_ROOT}/pictures/`;
+const AUDIO_BASE_URL = `${ASSET_ROOT}/audio/`;
 
 // Condition-specific videos (from condition folders: 1_GS, 2_GW, etc.)
 function conditionVid(name, hasCondition = true) {
@@ -141,12 +142,12 @@ function sharedVid(name) {
 // Solution video key categories:
 //   SOL_GENDER_KEYS      -> prefixed by gender only (G_ / B_)
 //   SOL_CONDITION_KEYS   -> prefixed by gender x jobType (GS_ / GW_ / BA_ / etc.)
-const SOL_GENDER_KEYS = new Set([\"intro\", \"need\", \"equal\", \"high\", \"low\"]);
-const SOL_CONDITION_KEYS = new Set([\"work\", \"skill\", \"move\", \"society\"]);
+const SOL_GENDER_KEYS = new Set(["intro", "need", "equal", "high", "low"]);
+const SOL_CONDITION_KEYS = new Set(["work", "skill", "move", "society"]);
 
 // Solution videos (from 0_Shared folder)
 function solVid(name) {
-  const cleanName = name.startsWith(\"sol_\") ? name.slice(4) : name;
+  const cleanName = name.startsWith("sol_") ? name.slice(4) : name;
   if (SOL_CONDITION_KEYS.has(cleanName)) {
     const folder = CONDITION_FOLDER_MAP[conditionId];
     return `${VIDEO_BASE_URL}${folder}/${conditionId}_sol_${cleanName}.mp4`;
@@ -159,7 +160,7 @@ function solVid(name) {
 
 // Solution difficulty videos (from 0_Shared folder) - same prefix logic.
 function solidifVid(name) {
-  const cleanName = name.startsWith(\"soldif_\") ? name.slice(7) : name;
+  const cleanName = name.startsWith("soldif_") ? name.slice(7) : name;
   if (SOL_CONDITION_KEYS.has(cleanName)) {
     const folder = CONDITION_FOLDER_MAP[conditionId];
     return `${VIDEO_BASE_URL}${folder}/${conditionId}_soldif_${cleanName}.mp4`;
@@ -172,7 +173,7 @@ function solidifVid(name) {
 
 // Audio files
 function audioUrl(file) {
-  return `${ASSET_ROOT}/audio/${file}`;
+  return `${AUDIO_BASE_URL}${file}`;
 }
 
 // Picture files
@@ -331,7 +332,7 @@ function getConditionSpecificVideos() {
   const baseVideos = [
     conditionVid('chara1', true),
     conditionVid('chara2', true),
-    conditionVid('moral', true),
+    conditionVid('ok', true),
     conditionVid('resource', true),
     conditionVid('resource2', true),
     conditionVid('help', true),
@@ -350,9 +351,9 @@ function getConditionSpecificVideos() {
     solidifVid('low'),
   ];
 
-  // Condition-specific moral2
+  // Condition-specific ok2
   if (treatmentCondition === 'merit' || treatmentCondition === 'value') {
-    baseVideos.push(conditionVid('moral2', true));
+    baseVideos.push(conditionVid('ok2', true));
   }
 
   // Treatment-specific videos
@@ -1071,7 +1072,7 @@ const mc_works_loop = makeRetryLoop(
 const MORALITY_OPTIONS = ['Very not ok', 'A little not ok', 'A little ok', 'Very ok'];
 
 const dv_morality_rating = makeVideoQuestionTrial({
-  videoSrc: conditionVid('moral', true),
+  videoSrc: conditionVid('ok', true),
   question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
               <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
               earns <strong>${COINS_LOW} coins</strong>?`,
@@ -1107,7 +1108,7 @@ function buildVideoPreamble(src, idSuffix, questionText) {
 
 const dv_morality_openended = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(conditionVid('moral2', true), 'moral-oe',
+  preamble: buildVideoPreamble(conditionVid('ok2', true), 'moral-oe',
     `Can you tell me why you think that?`) +
     `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
   questions: [{

@@ -135,3 +135,11 @@
 {"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","timestamp":1788320640773}
 {"msg":"Appended component result data","componentUuid":"e9161b22-12f2-403f-aba6-b30363942914","workerId":1,"dataHash":"59c0329bbd2d4eef128faef6a7314f1b9054a6043d334b9bd575c4fac61abbdf","timestamp":1788320711057}
 {"msg":"Finished study run","workerId":1,"timestamp":1788320711069}
+{"msg":"Finish abandoned study","workerId":3,"timestamp":1794862229290}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1795017189645}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1796220132251}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1796262983466}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1796263215406}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1796263632416}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1796331118158}
+{"msg":"Finish abandoned study","workerId":1,"timestamp":1796331323752}

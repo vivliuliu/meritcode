@@ -16,12 +16,11 @@ jspsych-experiment/
 
 ## Quick Start
 
-1. **Add your videos** to the `/videos/` folder — name them exactly:
-   - `intro_merit.mp4`
-   - `intro_society.mp4`
-   - `intro_control.mp4`
+1. **Use the shared stimuli repo** for all media. The experiment loads video, picture, and audio files from:
+   - `https://github.com/vivliuliu/merit2-stim`
+   - The script uses the repo's `main` branch via raw GitHub URLs.
 
-2. **Serve locally** (required — browsers block local video files):
+2. **Open the experiment locally** (the page itself can be served locally; the media are loaded remotely):
    - In VS Code: install the **Live Server** extension, right-click `index.html` → *Open with Live Server*
    - Or via terminal: `npx serve .` then open `http://localhost:3000`
 

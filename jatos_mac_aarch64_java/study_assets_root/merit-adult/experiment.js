@@ -207,7 +207,7 @@ function rebuildGenderDependentStudyState() {
 
   const oldMoralityRating = dv_morality_rating;
   dv_morality_rating = makeVideoQuestionTrial({
-    videoSrc: conditionVid('moral', true),
+    videoSrc: conditionVid('ok', true),
     question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
                 <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
                 earns <strong>${COINS_LOW} coins</strong>?`,
@@ -637,7 +637,7 @@ function getConditionSpecificVideos() {
   const baseVideos = [
     conditionVid('chara1', true),
     conditionVid('chara2', true),
-    conditionVid('moral', true),
+    conditionVid('ok', true),
     conditionVid('resource', true),
     conditionVid('resource2', true),
     conditionVid('help', true),
@@ -656,9 +656,9 @@ function getConditionSpecificVideos() {
     solidifVid('low'),
   ];
 
-  // Condition-specific moral2
+  // Condition-specific ok2
   if (treatmentCondition === 'merit' || treatmentCondition === 'value') {
-    baseVideos.push(conditionVid('moral2', true));
+    baseVideos.push(conditionVid('ok2', true));
   }
 
   // Treatment-specific videos
@@ -1401,7 +1401,7 @@ let mc_works_loop = makeRetryLoop(
 const MORALITY_OPTIONS = ['Very not ok', 'A little not ok', 'A little ok', 'Very ok'];
 
 let dv_morality_rating = makeVideoQuestionTrial({
-  videoSrc: conditionVid('moral', true),
+  videoSrc: conditionVid('ok', true),
   question: () => `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
               <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
               earns <strong>${COINS_LOW} coins</strong>?`,
@@ -1437,7 +1437,7 @@ function buildVideoPreamble(src, idSuffix, questionText) {
 
 const dv_morality_openended = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(conditionVid('moral2', true), 'moral-oe',
+  preamble: buildVideoPreamble(conditionVid('ok2', true), 'moral-oe',
     `Can you tell me why you think that?`) +
     `<p class="response-instruction">Please type your answer in this box:</p>`,
 

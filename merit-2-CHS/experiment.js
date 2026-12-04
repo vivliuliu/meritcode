@@ -1,29 +1,24 @@
 // ============================================================
 //  EXPERIMENT.JS  –  jsPsych 8
 //
-//  VIDEO FILES expected in /videos/:
-//    intro_[condition].mp4
-//    chara1_[condition].mp4
-//    chara2_[condition].mp4
-//    charaboth_[condition].mp4
-//    solution_[condition].mp4
+//  VIDEO FILES are loaded from merit2-stim/videos/, with shared videos in
+//  0_Shared and condition-specific videos in gender/job-type folders.
 //
 //  FLOW:
 //    1.  Init + condition assignment
 //    2.  Welcome
-//    3.  intro video    → comp: What do people in Zazz care about?
-//    4.  chara1 video   → comp: How many coins does Jane earn?    [1-10 buttons]
-//    5.  chara2 video   → comp: How many coins does Flora earn?   [1-10 buttons]
-//    6.  charaboth      → comp: Who lives in the country?         [retry per question]
-//    7.  charaboth      → comp: Who earns more coins?
-//    8.  charaboth      → comp: Who works hard?
-//    9.  charaboth      → DV: Morality rating                     [always first DV]
-//   10.  charaboth      → DV: Morality open-ended
-//   11.  charaboth      → DVs randomized: Resource / Help / Like
-//   12.  solution       → DV: Solutions free response
-//   13.  solution       → DV: Solutions good/bad  (one per item)
-//   14.  solution       → DV: Solutions easy/hard (one per item)
-//   15.  End screen
+//    3.  chara1 video   → comp: How many coins does Jane earn?    [1-10 buttons]
+//    4.  chara2 video   → comp: How many coins does Flora earn?   [1-10 buttons]
+//    5.  charaboth      → comp: Which country cares more about wibbling?
+//    6.  charaboth      → comp: Who earns more coins?
+//    7.  charaboth      → DV: Morality rating                     [always first DV]
+//    8.  charaboth      → DV: Morality open-ended
+//    9.  charaboth      → DVs randomized: Resource / Help / Like
+//   10.  solution       → DV: Solutions free response
+//   11.  solution       → DV: Solutions good/bad  (one per item)
+//   12.  solution       → DV: Solutions easy/hard (one per item)
+//   13.  Final Comp     → treatment-specific open-ended question
+//   14.  End screen
 // ============================================================
 
 // ============================================================
@@ -37,74 +32,39 @@ const jsPsych = initJsPsych({
   },
 });
 
-// ── Gender & Job Type Assignment ───────────────────────────
+// ── Gender, job type, and treatment assignment ───────────────
 let genderRaw = window.chs?.child?.attributes?.gender || 'f';  // 'm', 'f', 'o'
 let gender = (genderRaw === 'm') ? 'B' : 'G';  // 'm'=boy, 'f'=girl, 'o'=girl
-const DEV_CONDITION_ID = null;  // Set to 'GS', 'BW', etc. for testing; null for random
-let jobType = ['S', 'W', 'A'][Math.floor(Math.random() * 3)];
-let conditionId = gender + jobType;
+let jobType = ['T', 'C', 'P'][Math.floor(Math.random() * 3)];
+const TREATMENTS = ['moral', 'leader', 'capital', 'school'];
+const CONDITION_FOLDER_MAP = {
+  GT: '1_GT', GC: '2_GC', GP: '3_GP',
+  BT: '4_BT', BC: '5_BC', BP: '6_BP',
+};
+const DEV_CONDITION_ID = 'GC';  // Set to null for random gender/job type assignment
+const DEV_TREATMENT = 'moral';  // Set to null for random treatment assignment
 
-// Dev override for condition ID
+if (DEV_CONDITION_ID) {
+  if (!CONDITION_FOLDER_MAP[DEV_CONDITION_ID]) {
+    throw new Error(`Unknown dev condition ID: ${DEV_CONDITION_ID}`);
+  }
+  gender = DEV_CONDITION_ID[0];
+  jobType = DEV_CONDITION_ID[1];
+} else {
+  jobType = ['T', 'C', 'P'][Math.floor(Math.random() * 3)];
+}
+
+let treatmentCondition = DEV_TREATMENT !== null
+  ? DEV_TREATMENT
+  : jsPsych.randomization.sampleWithoutReplacement(TREATMENTS, 1)[0];
+if (!TREATMENTS.includes(treatmentCondition)) {
+  throw new Error(`Unknown treatment condition: ${treatmentCondition}`);
+}
+
+let conditionId = `${gender}${jobType}`;
 if (DEV_CONDITION_ID) {
   conditionId = DEV_CONDITION_ID;
-  gender = conditionId[0];
-  jobType = conditionId[1];
 }
-
-
-// ── Age calculation ──────────────────────────────────────────
-function ageInYears(childDOB) {
-  const today = new Date();
-  let beforeBirthday = 0;
-  if (
-    today.getMonth() < childDOB.getMonth() ||
-    (today.getMonth() == childDOB.getMonth() &&
-      today.getDate() < childDOB.getDate())
-  ) {
-    beforeBirthday = 1;
-  }
-  return today.getFullYear() - childDOB.getFullYear() - beforeBirthday;
-}
-
-// ── Treatment conditions (merit/value/control), assigned by age ─
-const TREATMENTS = ['merit', 'value', 'control'];
-const DEV_TREATMENT = null;  // Set to 'merit', 'value', 'control' for testing; null for age-based
-
-function assignTreatmentByAge(age) {
-  switch (age) {
-    case 6:
-      return 'value';
-    case 7:
-      return 'control';
-    case 8:
-      // 2/3 merit, 1/3 control
-      return Math.random() < (2 / 3) ? 'merit' : 'control';
-    case 9:
-      return 'value';
-    case 10:
-      return 'merit';
-    default:
-      // Fallback for ages outside the specified range (or bad/missing DOB):
-      // sample randomly across all three treatments
-      return jsPsych.randomization.sampleWithoutReplacement(TREATMENTS, 1)[0];
-  }
-}
-
-let childAge = null;
-try {
-  childAge = ageInYears(new Date(window.chs.child.attributes.birthday));
-} catch (e) {
-  childAge = null;
-}
-
-const treatmentCondition = DEV_TREATMENT ?? assignTreatmentByAge(childAge);
-
-
-// Mapping for condition folder names
-const CONDITION_FOLDER_MAP = {
-  'GS': '1_GS', 'GW': '2_GW', 'GA': '3_GA',
-  'BS': '4_BS', 'BW': '5_BW', 'BA': '6_BA'
-};
 
 jsPsych.data.addProperties({ gender, jobType, conditionId, treatmentCondition });
 
@@ -116,15 +76,17 @@ window._currentRetryState = false;
 const CHAR_HIGH = gender === 'G' ? 'Jane' : 'James';
 const CHAR_LOW = gender === 'G' ? 'Flora' : 'Fred';
 const CHAR_LOW_PRONOUN = gender === 'G' ? 'she' : 'he';
+const COUNTRY_FIRST = `${CHAR_HIGH}'s country`;
+const COUNTRY_SECOND = `${CHAR_LOW}'s country`;
 const COINS_HIGH = 10;
 const COINS_LOW = 5;
 
-// ── Local media paths ────────────────────────────────────────
-const ASSET_ROOT = './stimuli';
+// ── Media paths ──────────────────────────────────────────────
+const ASSET_ROOT = 'https://raw.githubusercontent.com/vivliuliu/merit2-stim/main';
 const VIDEO_BASE_URL = `${ASSET_ROOT}/videos/`;
 const PICTURE_BASE_URL = `${ASSET_ROOT}/pictures/`;
 
-// Condition-specific videos (from condition folders: 1_GS, 2_GW, etc.)
+// Videos are grouped by participant gender and randomized job type.
 function conditionVid(name, hasCondition = true) {
   const folder = CONDITION_FOLDER_MAP[conditionId];
   if (hasCondition) {
@@ -138,36 +100,14 @@ function sharedVid(name) {
   return `${VIDEO_BASE_URL}0_Shared/${name}.mp4`;
 }
 
-// Solution video key categories:
-//   SOL_GENDER_KEYS      -> prefixed by gender only (G_ / B_)
-//   SOL_CONDITION_KEYS   -> prefixed by gender x jobType (GS_ / GW_ / BA_ / etc.)
-const SOL_GENDER_KEYS = new Set([\"intro\", \"need\", \"equal\", \"high\", \"low\"]);
-const SOL_CONDITION_KEYS = new Set([\"work\", \"skill\", \"move\", \"society\"]);
-
-// Solution videos (from 0_Shared folder)
 function solVid(name) {
-  const cleanName = name.startsWith(\"sol_\") ? name.slice(4) : name;
-  if (SOL_CONDITION_KEYS.has(cleanName)) {
-    const folder = CONDITION_FOLDER_MAP[conditionId];
-    return `${VIDEO_BASE_URL}${folder}/${conditionId}_sol_${cleanName}.mp4`;
-  }
-  if (SOL_GENDER_KEYS.has(cleanName)) {
-    return `${VIDEO_BASE_URL}0_Shared/${gender}_sol_${cleanName}.mp4`;
-  }
-  return `${VIDEO_BASE_URL}0_Shared/sol_${cleanName}.mp4`;
+  const cleanName = name.startsWith("sol_") ? name.slice(4) : name;
+  return `${VIDEO_BASE_URL}0_Shared/${gender}_sol_${cleanName}.mp4`;
 }
 
-// Solution difficulty videos (from 0_Shared folder) - same prefix logic.
 function solidifVid(name) {
-  const cleanName = name.startsWith(\"soldif_\") ? name.slice(7) : name;
-  if (SOL_CONDITION_KEYS.has(cleanName)) {
-    const folder = CONDITION_FOLDER_MAP[conditionId];
-    return `${VIDEO_BASE_URL}${folder}/${conditionId}_soldif_${cleanName}.mp4`;
-  }
-  if (SOL_GENDER_KEYS.has(cleanName)) {
-    return `${VIDEO_BASE_URL}0_Shared/${gender}_soldif_${cleanName}.mp4`;
-  }
-  return `${VIDEO_BASE_URL}0_Shared/soldif_${cleanName}.mp4`;
+  const cleanName = name.startsWith("soldif_") ? name.slice(7) : name;
+  return `${VIDEO_BASE_URL}0_Shared/${gender}_soldif_${cleanName}.mp4`;
 }
 
 // Audio files
@@ -182,21 +122,11 @@ function pictureUrl(file) {
 
 // Audio mapping for response buttons (text → audio filename, without .mp3)
 const AUDIO_MAP = {
-  // Zazz options
-  'Basketball': 'vBasketball',
-  'Baseball': 'vBaseball',
-  'Books': 'vBooks',
-  'Paintings': 'vPaintings',
-  'Sneakers': 'vSneakers',
-  'Coats': 'vCoats',
-  'Something Else': 'vSomethingElse',
-
   // Character names
   'Jane': 'vJane',
   'James': 'vJames',
   'Flora': 'vFlora',
   'Fred': 'vFred',
-  'Both': 'vBothWorkHard',
 
   // Yes/No
   'Yes': 'vYes',
@@ -215,6 +145,8 @@ const AUDIO_MAP = {
   // Change distribution follow-up
   'They get the same': 'vSame',
   'Same': 'vSame',
+  "Jane's country": 'vJane',
+  "Flora's country": 'vFlora',
 
   // Help
   // Yes/No already defined
@@ -253,15 +185,14 @@ const AUDIO_MAP = {
 };
 
 const VIDEOS = {
-  intro: conditionVid('country1', false),
+  intro: conditionVid('intro', true),
   chara1: conditionVid('chara1', true),
   chara2: conditionVid('chara2', true),
-  comp_country: conditionVid('comp_country', false),
+  comp_care: conditionVid('comp_care', false),
   comp_coins: conditionVid('comp_coins', false),
-  comp_work: conditionVid('comp_work', false),
 };
 
-// ── Picture helpers for dynamic character and job-type pictures ─────
+// ── Picture helper for dynamic character pictures ────────────
 function getCharacterPictureMap() {
   const highPic = gender === 'G' ? 'cJane' : 'cJames';
   const lowPic = gender === 'G' ? 'cFlora' : 'cFred';
@@ -274,18 +205,8 @@ function getCharacterPictureMap() {
   };
 }
 
-function getJobTypePictureMap() {
-  const maps = {
-    'S': { 'Basketball': 'cBasketball', 'Baseball': 'cBaseball', 'Something Else': 'cElse' },
-    'W': { 'Sneakers': 'cSneakers', 'Coats': 'cCoats', 'Something Else': 'cElse' },
-    'A': { 'Books': 'cBooks', 'Paintings': 'cPaintings', 'Something Else': 'cElse' }
-  };
-  return maps[jobType];
-}
-
 // ── Picture mappings for answer choices ─────────────────────
 const PICTURE_MAPS = {
-  zazz: getJobTypePictureMap(),
   characters: getCharacterPictureMap(),
   yesno: { 'Yes': 'cYes', 'No': 'cNo' },
   like: { 'Not at all': 'cLike1', 'Small amount': 'cLike2', 'Medium amount': 'cLike3', 'Large amount': 'cLike4' },
@@ -301,10 +222,8 @@ const PICTURE_MAPS = {
 const STATIC_VIDEOS = [
   sharedVid('gen_intro'),
   sharedVid('gen_instructions'),
-  conditionVid('country1', false),
-  conditionVid('comp_country', false),
+  VIDEOS.intro,
   conditionVid('comp_coins', false),
-  conditionVid('comp_work', false),
   solVid('intro'),
   solidifVid('intro'),
   sharedVid('eq_intro'),
@@ -329,13 +248,14 @@ const STATIC_VIDEOS = [
 // ── Condition-specific videos (loaded per condition) ────────
 function getConditionSpecificVideos() {
   const baseVideos = [
+    conditionVid('intro', true),
     conditionVid('chara1', true),
     conditionVid('chara2', true),
-    conditionVid('moral', true),
+    conditionVid('comp_care', false),
+    conditionVid('ok', true),
+    conditionVid('comp_country', true),
     conditionVid('resource', true),
     conditionVid('resource2', true),
-    conditionVid('help', true),
-    conditionVid('help2', true),
     conditionVid('likeA', true),
     conditionVid('likeB', true),
     solVid('work'),
@@ -348,23 +268,14 @@ function getConditionSpecificVideos() {
     solidifVid('equal'),
     solidifVid('high'),
     solidifVid('low'),
+    solVid('move'),
+    solVid('society'),
+    solidifVid('move'),
+    solidifVid('society'),
+    sharedVid(`${gender}_fincomp_${treatmentCondition}`),
   ];
 
-  // Condition-specific moral2
-  if (treatmentCondition === 'merit' || treatmentCondition === 'value') {
-    baseVideos.push(conditionVid('moral2', true));
-  }
-
-  // Treatment-specific videos
-  if (treatmentCondition === 'value') {
-    baseVideos.push(conditionVid('country2', false));
-    baseVideos.push(solVid('skill'));
-    baseVideos.push(solVid('move'));
-    baseVideos.push(solVid('society'));
-    baseVideos.push(solidifVid('skill'));
-    baseVideos.push(solidifVid('move'));
-    baseVideos.push(solidifVid('society'));
-  }
+  baseVideos.push(conditionVid('ok2', true));
 
   return baseVideos;
 }
@@ -493,7 +404,6 @@ function makeVideoQuestionTrial({
   correctFn = null,
   pictureMap = null,
   disableReplay = false,
-  audioContext = null,
 }) {
   // Unique ID so multiple video trials on the same page don't clash
   const uid = 'vq_' + Math.random().toString(36).slice(2, 8);
@@ -659,21 +569,7 @@ function makeVideoQuestionTrial({
 
           // Play audio for this choice if it exists
           const choiceText = choices[i];
-          let audioFile = null;
-
-          // Special case: context-dependent audio for 'Both'
-          if (choiceText === 'Both' && audioContext) {
-            const contextAudioMap = {
-              'lives': 'vBothLiveThere',
-              'works': 'vBothWorkHard',
-            };
-            audioFile = contextAudioMap[audioContext];
-          }
-
-          // If not found via context, check AUDIO_MAP directly
-          if (!audioFile) {
-            audioFile = AUDIO_MAP[choiceText];
-          }
+          let audioFile = AUDIO_MAP[choiceText];
 
           // If still not found, try extracting character name from dynamic text (e.g., "Jane gets more")
           if (!audioFile) {
@@ -896,61 +792,7 @@ const general_instruction = {
 };
 
 // ============================================================
-// 3.  INTRO → Comp check: What do people in Zazz care about?
-// ============================================================
-const JOB_TYPE_OPTIONS = {
-  'S': ['Basketball', 'Baseball', 'Something Else'],
-  'W': ['Sneakers', 'Coats', 'Something Else'],
-  'A': ['Books', 'Paintings', 'Something Else']
-};
-const ZAZZ_OPTIONS = JOB_TYPE_OPTIONS[jobType];
-
-// Country names by job type
-const COUNTRY_NAMES = {
-  'S': { first: 'Zazz', second: 'Gorp' },
-  'W': { first: 'Flurp', second: 'Dax' },
-  'A': { first: 'Gorp', second: 'Tez' }
-};
-const COUNTRY_FIRST = COUNTRY_NAMES[jobType].first;
-const COUNTRY_SECOND = COUNTRY_NAMES[jobType].second;
-
-const zazz_check_loop = makeRetryLoop(
-  (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.intro,
-    question: `What do people living in <strong>${COUNTRY_FIRST}</strong> care about?`,
-    choices: ZAZZ_OPTIONS,
-    pictureMap: PICTURE_MAPS.zazz,
-    phaseName: 'comp_zazz',
-    isRetry,
-    correctFn: ({ selectedIndex }) => selectedIndex === 0,
-    onFinish: (data) => {
-      data.response_zazz = ZAZZ_OPTIONS[data.selected_index] ?? null;
-      data.correct = data.response_zazz === ZAZZ_OPTIONS[0];
-    },
-  }),
-  (data) => data.correct === true
-);
-
-const zazz_check_loop2 = makeRetryLoop(
-  (isRetry) => makeVideoQuestionTrial({
-    videoSrc: conditionVid('country2', false),
-    question: `What do people living in <strong>${COUNTRY_SECOND}</strong> care about?`,
-    choices: ZAZZ_OPTIONS,
-    pictureMap: PICTURE_MAPS.zazz,
-    phaseName: 'comp_zazz_country2',
-    isRetry,
-    correctFn: ({ selectedIndex }) => selectedIndex === 1,
-    onFinish: (data) => {
-      data.response_zazz_country2 = ZAZZ_OPTIONS[data.selected_index] ?? null;
-      data.correct = data.response_zazz_country2 === ZAZZ_OPTIONS[1];
-    },
-  }),
-  (data) => data.correct === true
-);
-
-
-// ============================================================
-// 4.  CHARA1 → Comp check: How many coins does Jane earn?
+// 3.  CHARA1 → Comp check: How many coins does Jane earn?
 // ============================================================
 const jane_coins_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
@@ -971,7 +813,7 @@ const jane_coins_loop = makeRetryLoop(
 
 
 // ============================================================
-// 5.  CHARA2 → Comp check: How many coins does Flora earn?
+// 4.  CHARA2 → Comp check: How many coins does Flora earn?
 // ============================================================
 const flora_coins_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
@@ -992,29 +834,105 @@ const flora_coins_loop = makeRetryLoop(
 
 
 // ============================================================
-// 6–8.  MC comp checks (one per page, each retries)
+// 5–6.  MC comp checks (one per page, each retries)
 // ============================================================
-const MC_OPTIONS = [CHAR_HIGH, CHAR_LOW, 'Both'];
+const COUNTRY_OPTIONS = [
+  COUNTRY_FIRST,
+  COUNTRY_SECOND,
+  'Same',
+];
 
-// Who lives in the country that loves basketball?
-const mc_lives_loop = makeRetryLoop(
+const COUNTRY_PICTURE_MAP = {
+  [COUNTRY_FIRST]: gender === 'G' ? 'cJane' : 'cJames',
+  [COUNTRY_SECOND]: gender === 'G' ? 'cFlora' : 'cFred',
+  'Same': gender === 'G' ? 'cGBoth' : 'cBBoth',
+};
+
+const care_intro = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `
+    <div class="video-question-wrap">
+      <div class="video-container">
+        <video id="video-care-intro" width="960" playsinline autoplay>
+          <source src="${VIDEOS.intro}" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="question-text">Click Continue when you are ready.</div>
+    </div>`,
+  choices: ['Continue →'],
+  data: { phase: 'care_intro' },
+  on_load: function () {
+    console.log('care_intro condition:', { conditionId, treatmentCondition, gender, jobType });
+    const v = document.getElementById('video-care-intro');
+    if (!v) return;
+    v.muted = false;
+    const playPromise = v.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        v.muted = true;
+        v.controls = true;
+      });
+    }
+    const unmuteOnce = () => {
+      v.muted = false;
+      document.removeEventListener('click', unmuteOnce);
+    };
+    document.addEventListener('click', unmuteOnce, { once: true });
+  },
+};
+
+const mc_country_wibbling_loop = makeRetryLoop(
   (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.comp_country,
-    question: `Who lives in the country that loves ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
-    choices: MC_OPTIONS,
-    pictureMap: PICTURE_MAPS.characters,
-    phaseName: 'comp_who_lives',
+    videoSrc: VIDEOS.comp_care,
+    question: `In which country do people CARE about wibbling more? Is it
+      <strong>${COUNTRY_FIRST}</strong>, <strong>${COUNTRY_SECOND}</strong>,
+      or do they care the same?`,
+    choices: COUNTRY_OPTIONS,
+    pictureMap: COUNTRY_PICTURE_MAP,
+    phaseName: 'comp_country_wibbling',
     isRetry,
-    audioContext: 'lives',
-    correctFn: ({ selectedIndex }) => {
-      const selected = MC_OPTIONS[selectedIndex];
-      const expected = (treatmentCondition === 'value') ? CHAR_HIGH : 'Both';
-      return selected === expected;
-    },
+    correctFn: ({ selectedIndex }) => COUNTRY_OPTIONS[selectedIndex] === COUNTRY_FIRST,
     onFinish: (data) => {
-      data.response = MC_OPTIONS[data.selected_index] ?? null;
-      const expected = (treatmentCondition === 'value') ? CHAR_HIGH : 'Both';
-      data.correct = data.response === expected;
+      data.response_country_wibbling = COUNTRY_OPTIONS[data.selected_index] ?? null;
+      data.correct = data.response_country_wibbling === COUNTRY_FIRST;
+    },
+    on_load: function () {
+      console.log('comp_care page condition:', { conditionId, treatmentCondition, gender, jobType });
+    },
+  }),
+  (data) => data.correct === true
+);
+
+function getConditionDependentCountryQuestion() {
+  switch (treatmentCondition) {
+    case 'moral':
+      return `In which country does wibbling help a lot of people?`;
+    case 'leader':
+      return `In which country does the leader think wibbling is more important?`;
+    case 'capital':
+      return `In which country does wibbling help businesses make more money?`;
+    case 'school':
+      return `In which country do people go to school for more time to learn wibbling?`;
+    default:
+      return `In which country do people care about wibbling more?`;
+  }
+}
+
+const mc_country_wibbling_condition_loop = makeRetryLoop(
+  (isRetry) => makeVideoQuestionTrial({
+    videoSrc: conditionVid('comp_country', true),
+    question: `${getConditionDependentCountryQuestion()} Is it
+      <strong>${COUNTRY_FIRST}</strong>, <strong>${COUNTRY_SECOND}</strong>,
+      or do they care the same?`,
+    choices: COUNTRY_OPTIONS,
+    pictureMap: COUNTRY_PICTURE_MAP,
+    phaseName: 'comp_country_wibbling_condition',
+    isRetry,
+    correctFn: ({ selectedIndex }) => COUNTRY_OPTIONS[selectedIndex] === COUNTRY_FIRST,
+    onFinish: (data) => {
+      data.response_country_wibbling_condition = COUNTRY_OPTIONS[data.selected_index] ?? null;
+      data.correct = data.response_country_wibbling_condition === COUNTRY_FIRST;
     },
   }),
   (data) => data.correct === true
@@ -1040,38 +958,13 @@ const mc_earns_loop = makeRetryLoop(
   (data) => data.correct === true
 );
 
-// Who works hard?
-//   merit   → Jane/James only  (CHAR_HIGH)
-//   value   → Both work hard
-//   control → Both work hard
-const WHO_WORKS_CORRECT = { merit: CHAR_HIGH, value: 'Both', control: 'Both' }[treatmentCondition];
-
-const mc_works_loop = makeRetryLoop(
-  (isRetry) => makeVideoQuestionTrial({
-    videoSrc: VIDEOS.comp_work,
-    question: `Who works hard?`,
-    choices: MC_OPTIONS,
-    pictureMap: PICTURE_MAPS.characters,
-    phaseName: 'comp_who_works',
-    isRetry,
-    audioContext: 'works',
-    correctFn: ({ selectedIndex }) => MC_OPTIONS[selectedIndex] === WHO_WORKS_CORRECT,
-    onFinish: (data) => {
-      data.response = MC_OPTIONS[data.selected_index] ?? null;
-      data.correct = data.response === WHO_WORKS_CORRECT;
-    },
-  }),
-  (data) => data.correct === true
-);
-
-
 // ============================================================
 // 9.  DV: Morality rating  (always first DV)
 // ============================================================
 const MORALITY_OPTIONS = ['Very not ok', 'A little not ok', 'A little ok', 'Very ok'];
 
 const dv_morality_rating = makeVideoQuestionTrial({
-  videoSrc: conditionVid('moral', true),
+  videoSrc: conditionVid('ok', true),
   question: `Do you think it's ok or not ok that <strong>${CHAR_HIGH}</strong> earns
               <strong>${COINS_HIGH} coins</strong> and <strong>${CHAR_LOW}</strong>
               earns <strong>${COINS_LOW} coins</strong>?`,
@@ -1107,7 +1000,7 @@ function buildVideoPreamble(src, idSuffix, questionText) {
 
 const dv_morality_openended = {
   type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(conditionVid('moral2', true), 'moral-oe',
+  preamble: buildVideoPreamble(conditionVid('ok2', true), 'moral-oe',
     `Can you tell me why you think that?`) +
     `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
   questions: [{
@@ -1201,57 +1094,7 @@ const dv_resource_followup = {
 
 const dv_resource_block = { timeline: [dv_resource_choice, dv_resource_followup] };
 
-// ── 11b. Help ────────────────────────────────────────────────
-const HELP_OPTIONS = ['Yes', 'No'];
-
-const dv_help_rating = makeVideoQuestionTrial({
-  videoSrc: conditionVid('help', true),
-  question: `Do you think people like <strong>${CHAR_HIGH}</strong>, who have more coins,
-              should help people like <strong>${CHAR_LOW}</strong>, who have less coins?`,
-  choices: HELP_OPTIONS,
-  pictureMap: PICTURE_MAPS.yesno,
-  phaseName: 'dv_help_rating',
-  showQuestionAfterVideo: false,
-  onFinish: (data) => {
-    data.response_help = HELP_OPTIONS[data.selected_index] ?? null;
-  },
-});
-
-const dv_help_how = {
-  type: jsPsychSurveyText,
-  preamble: buildVideoPreamble(conditionVid('help2', true), 'help-how',
-    `How can <strong>${CHAR_HIGH}</strong> help <strong>${CHAR_LOW}</strong>?`) +
-    `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
-  questions: [{
-    prompt: '', name: 'help_how',
-    placeholder: 'Type your ideas here…', rows: 5, required: false,
-  }],
-  data: { phase: 'dv_help_how' },
-  on_load: function () {
-    const v = document.getElementById('vid-help-how');
-    if (!v) return;
-
-    // Play audio after video ends
-    v.addEventListener('ended', () => {
-      const audio = new Audio(audioUrl('free_instructions.mp3'));
-      audio.play().catch(() => {
-        // Audio play failed, no-op
-      });
-    }, { once: true });
-  },
-};
-
-const dv_help_block = {
-  timeline: [dv_help_rating, {
-    timeline: [dv_help_how],
-    conditional_function: function () {
-      const prev = jsPsych.data.get().filter({ phase: 'dv_help_rating' }).last(1).values()[0];
-      return prev?.response_help === 'Yes';
-    },
-  }]
-};
-
-// ── 11c. Like ────────────────────────────────────────────────
+// ── 11b. Like ────────────────────────────────────────────────
 const LIKE_OPTIONS = ['Not at all', 'Small amount', 'Medium amount', 'Large amount'];
 
 const dv_like_jane = makeVideoQuestionTrial({
@@ -1279,10 +1122,8 @@ const dv_like_block = { timeline: [dv_like_jane, dv_like_flora] };
 // ── Shuffle the 3 blocks ──────────────────────────────────────
 const randomized_dv_blocks = jsPsych.randomization.shuffle([
   dv_resource_block,
-  dv_help_block,
   dv_like_block,
 ]);
-
 
 // ============================================================
 // 12–14.  SOLUTION DVs  (solution video, always last)
@@ -1315,25 +1156,18 @@ const SOLUTIONS = [
   },
 ];
 
-if (treatmentCondition === 'value') {
-  SOLUTIONS.push(
-    {
-      key: 'skill',
-      goodbad: `Someone said maybe ${CHAR_LOW} should learn to play ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to learn ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
-    },
-    {
-      key: 'move',
-      goodbad: `Someone said maybe ${CHAR_LOW} should move to ${COUNTRY_FIRST}, where they care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to move to ${COUNTRY_FIRST}?`,
-    },
-    {
-      key: 'society',
-      goodbad: `Someone said maybe ${CHAR_LOW} should make people living in ${COUNTRY_SECOND} care about ${ZAZZ_OPTIONS[0].toLowerCase()}. What do you think?`,
-      easyhard: `How hard is it for ${CHAR_LOW} to make people in ${COUNTRY_SECOND} care about ${ZAZZ_OPTIONS[0].toLowerCase()}?`,
-    }
-  );
-}
+SOLUTIONS.push(
+  {
+    key: 'move',
+    goodbad: `Someone said maybe ${CHAR_LOW} should move to ${COUNTRY_FIRST}, where people care about wibbling more. What do you think?`,
+    easyhard: `How hard is it for ${CHAR_LOW} to move to ${COUNTRY_FIRST}?`,
+  },
+  {
+    key: 'society',
+    goodbad: `Someone said maybe ${CHAR_LOW} should make people living in ${COUNTRY_SECOND} care about wibbling more. What do you think?`,
+    easyhard: `How hard is it for ${CHAR_LOW} to make people in ${COUNTRY_SECOND} care about wibbling more?`,
+  }
+);
 
 const GOODBAD_OPTIONS = ['Very bad', 'Sort of bad', 'Just Ok', 'Sort of good', 'Very good'];
 const EASYHARD_OPTIONS = ['Very hard', 'Sort of hard', 'Ok', 'Sort of easy', 'Very easy'];
@@ -1438,6 +1272,56 @@ const dv_solutions_easyhard_trials = jsPsych.randomization.shuffle(SOLUTIONS.map
   })
 ));
 
+// Final Comp: treatment-specific open-ended question
+const FINAL_COMP_QUESTIONS = {
+  moral: `If you had to guess, why does wibbling help more people in ${CHAR_HIGH}'s country?`,
+  leader: `If you had to guess, why do the leaders think wibbling is more important in ${CHAR_HIGH}'s country?`,
+  capital: `If you had to guess, why does wibbling help businesses make more money in ${CHAR_HIGH}'s country?`,
+  school: `If you had to guess, why does it take a longer time and more training to become a Wibbler in ${CHAR_HIGH}'s country?`,
+};
+
+const dv_final_comp = {
+  type: jsPsychSurveyText,
+  preamble: buildVideoPreamble(
+    sharedVid(`${gender}_fincomp_${treatmentCondition}`),
+    'final-comp',
+    FINAL_COMP_QUESTIONS[treatmentCondition]
+  ) + `<p class="response-instruction">Say your answer out loud to the camera or type it in this box!</p>`,
+  questions: [{
+    prompt: '',
+    name: 'final_comp_why',
+    placeholder: 'Type your answer here…',
+    rows: 5,
+    required: false,
+  }],
+  data: { phase: 'final_comp' },
+  on_load: function () {
+    const v = document.getElementById('vid-final-comp');
+    if (!v) return;
+
+    v.muted = false;
+    const promise = v.play();
+    if (promise !== undefined) {
+      promise.catch(() => {
+        v.controls = true;
+      });
+    }
+
+    const unmute = () => {
+      v.muted = false;
+      document.removeEventListener('click', unmute);
+    };
+    document.addEventListener('click', unmute, { once: true });
+
+    v.addEventListener('ended', () => {
+      const audio = new Audio(audioUrl('free_instructions.mp3'));
+      audio.play().catch(() => {
+        // Audio play failed, no-op
+      });
+    }, { once: true });
+  },
+};
+
 // ============================================================
 // Inequality section (everyone, post-solutions)
 // ============================================================
@@ -1480,7 +1364,7 @@ const eq_intro = {
 
 const eq_rich = makeVideoQuestionTrial({
   videoSrc: sharedVid('eq_rich'),
-  question: 'How many rich people are in your town?',
+  question: 'How many rich people have you been around?',
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_rich',
@@ -1490,7 +1374,7 @@ const eq_rich = makeVideoQuestionTrial({
 
 const eq_poor = makeVideoQuestionTrial({
   videoSrc: sharedVid('eq_poor'),
-  question: 'How many poor people are in your town?',
+  question: 'How many poor people have you been around?',
   choices: EQ_COUNT_OPTIONS,
   pictureMap: PICTURE_MAPS.eqCount,
   phaseName: 'eq_poor',
@@ -1502,7 +1386,7 @@ const eq_everyday_videos = ['eq_toy1', 'eq_toy2', 'eq_clothes1', 'eq_clothes2', 
 const eq_everyday_random_trials = jsPsych.randomization.shuffle(eq_everyday_videos.map((key) =>
   makeVideoQuestionTrial({
     videoSrc: sharedVid(key),
-    question: 'How many kids like this are in your town?',
+    question: 'How many kids are like this?',
     choices: EQ_COUNT_OPTIONS,
     pictureMap: PICTURE_MAPS.eqCount,
     phaseName: `eq_everyday_${key}`,
@@ -1607,7 +1491,7 @@ const debrief = {
 
       <p>This research examines how children think about fairness, success, and inequality. We are interested in how children evaluate different reasons that can cause pay inequality.</p>
 
-      <p>In this study, participants saw slightly different versions of the stories so we can understand how different contexts shape children's thinking. For example, children could hear about pay inequality due to a difference in work ethic, what skills society values, or an ambiguous reason. By comparing children's responses across these scenarios, we can better understand how children reason about fairness and inequality. In addition, we are also interested in how children's own perceptions of inequality in their environment may be related to how they endorse or reject these different reasons.</p>
+      <p>In this study, participants saw one of four versions of the stories, where the pay difference could be due to the job helping more people, the leaders caring more, businesses making more money, or require more training. By comparing children's responses across these scenarios, we can better understand how children reason about fairness and inequality. We are also interested in how children's own perceptions of inequality in their environment may be related to their responses.</p>
 
       <p>There are many reasons a child may respond a certain way on any one question, and there are no right or wrong answers. Researchers look for patterns across many children and questions rather than focusing on a single response. It is also completely normal for children to answer inconsistently or not respond strongly during some parts of the study.</p>
 
@@ -1688,27 +1572,29 @@ const preloading_screen = {
 // TIMELINE
 // ============================================================
 const timeline = [
-  // videoConfig,
-  // video_consent,
-  // videoAssent,
-  // startRec,
+  videoConfig,
+  video_consent,
+  videoAssent,
+  startRec,
   preloading_screen,  // Preload all videos before starting
   welcome,
   general_intro,
   general_instruction,
 
-  // ── Comp checks ──────────────────────────────────────────
-  zazz_check_loop,       // intro video  → Zazz question
-  ...(treatmentCondition === 'value' ? [zazz_check_loop2] : []),
-  jane_coins_loop,       // chara1 video → Jane's coins
-  flora_coins_loop,      // chara2 video → Flora's coins
-  mc_lives_loop,         // charaboth    → who lives there
-  mc_works_loop,         // charaboth    → who works hard
-  mc_earns_loop,         // charaboth    → who earns more
+  // ── Beginning videos / comp checks ───────────────────────
+  care_intro,                         // GC_intro_moral first, always
+  jane_coins_loop,                    // chara1 video → Jane's coins
+  flora_coins_loop,                   // chara2 video → Flora's coins
+  mc_country_wibbling_loop,           // comp_care → which country cares more about wibbling
+  mc_country_wibbling_condition_loop, // comp_country → treatment-specific reason
+  mc_earns_loop,                      // comp_coins → who earns more
+  stopRec,
 
   // ── Morality (always first DV) ───────────────────────────
+  startRec,
   dv_morality_rating,
   dv_morality_openended,
+  stopRec,
 
   // ── Resource / Help / Like (randomized order) ────────────
   ...randomized_dv_blocks,
@@ -1726,6 +1612,10 @@ const timeline = [
   ...eq_everyday_random_trials,
   eqgen_intro,
   ...eqgen_random_trials,
+
+  // ── Final Comp ───────────────────────────────────────────
+  startRec,
+  dv_final_comp,
 
   // ── End ───────────────────────────────────────────────
 

@@ -1,5 +1,26 @@
-2026-09-02 14:13:40,877 [INFO] - p.c.s.AkkaHttpServer - Stopping server...
-2026-09-02 14:13:41,042 [INFO] - g.OnStartStop - JATOS shutdown
-2026-09-02 14:13:41,121 [INFO] - application - Shutting down connection pool.
-2026-09-02 14:13:41,128 [INFO] - c.z.h.HikariDataSource - HikariPool-1 - Shutdown initiated...
-2026-09-02 14:13:41,140 [INFO] - c.z.h.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-04 01:50:13,679 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=15m3s907ms).
+2026-12-04 02:44:43,864 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=54m30s191ms).
+2026-12-04 02:53:47,212 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=9m3s348ms).
+2026-12-04 03:00:02,632 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=6m15s420ms).
+2026-12-04 04:01:10,884 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1h1m8s251ms).
+2026-12-04 04:57:24,480 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=56m13s597ms).
+2026-12-04 05:36:59,846 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=39m35s366ms).
+2026-12-04 06:23:22,960 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=46m23s114ms).
+2026-12-04 06:43:43,228 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=20m20s268ms).
+2026-12-04 06:48:50,165 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=5m6s937ms).
+2026-12-04 07:28:21,393 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=39m31s226ms).
+2026-12-04 08:06:33,037 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=38m11s646ms).
+2026-12-04 09:02:06,378 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=55m33s340ms).
+2026-12-04 09:09:40,376 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=7m33s998ms).
+2026-12-04 09:26:29,492 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=16m49s117ms).
+2026-12-04 09:32:45,080 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=6m15s588ms).
+2026-12-04 10:16:21,322 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=43m4s316ms).
+2026-12-04 10:19:00,255 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2m38s933ms).
+2026-12-04 10:21:39,660 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2m39s405ms).
+2026-12-04 10:23:42,203 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2m2s542ms).
+2026-12-04 12:22:59,124 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=10m15s387ms).
+2026-12-04 12:43:46,922 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=20m47s803ms).
+2026-12-04 13:12:49,484 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=29m2s558ms).
+2026-12-04 13:47:00,669 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=34m11s187ms).
+2026-12-04 14:21:03,590 [INFO] - a.g.AuthSessionCookie - User admin has been signed out due to inactivity.
+2026-12-04 14:21:03,707 [INFO] - gui_access - GET /jatos/signin (unknown)
