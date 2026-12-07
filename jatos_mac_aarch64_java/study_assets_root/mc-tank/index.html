@@ -2,10 +2,12 @@
 <html lang="en">
 
 <head>
-  <script src="jatos.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Math Piggy Bank Game</title>
+  <title>Math Game / Token Task</title>
+
+  <!-- JATOS library (must come before the other scripts) -->
+  <script src="jatos.js"></script>
 
   <!-- jsPsych core + plugins (loaded from CDN) -->
   <script src="https://unpkg.com/jspsych@7.3.4"></script>
@@ -22,10 +24,10 @@
   <div id="layout">
     <!-- jsPsych renders each trial here -->
     <div id="jspsych-target"></div>
+  </div>
 
-
-    <!-- Our experiment code -->
-    <script src="experiment.js"></script>
+  <!-- Our experiment code -->
+  <script src="experiment.js"></script>
 </body>
 
 </html>

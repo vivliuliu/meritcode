@@ -28,3 +28,49 @@
 2026-12-07 14:50:14,353 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=7m15s845ms).
 2026-12-07 14:57:51,903 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=7m37s551ms).
 2026-12-07 15:08:01,012 [WARN] - c.z.h.p.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=10m9s108ms).
+2026-12-07 16:48:59,994 [INFO] - a.g.AuthSessionCookie - Session of user admin has expired and the user has been signed out.
+2026-12-07 16:49:00,101 [INFO] - gui_access - GET /jatos/signin (unknown)
+2026-12-07 16:49:22,660 [INFO] - gui_access - POST /jatos/signin/local (unknown)
+2026-12-07 16:49:22,770 [INFO] - gui_access - GET /jatos/33 (admin)
+2026-12-07 16:49:22,964 [INFO] - gui_access - GET /jatos/33/componentsTableData?_=1796680162850 (admin)
+2026-12-07 16:49:24,017 [INFO] - gui_access - GET /jatos/33/33/run?frames=1&hSplit=1&vSplit=1 (admin)
+2026-12-07 16:49:24,044 [INFO] - publix_access - GET /publix/runx?code=4nPm4qmh2fr&frames=1&hSplit=1&vSplit=1
+2026-12-07 16:49:24,046 [INFO] - c.p.PublixInterceptor - .runx: code 4nPm4qmh2fr, frames 1, hSplit 1, vSplit 1
+2026-12-07 16:49:24,053 [INFO] - publix_access - GET /publix/4nPm4qmh2fr
+2026-12-07 16:49:24,053 [INFO] - c.p.PublixInterceptor - .run: studyCode 4nPm4qmh2fr
+2026-12-07 16:49:24,084 [INFO] - c.p.w.JatosPublix - .startStudy: studyCode 4nPm4qmh2fr, studyResultId 100, studyId 33, batchId 33, signed-in username admin, workerId 1
+2026-12-07 16:49:24,136 [INFO] - publix_access - GET /publix/30f21f78-7912-4288-bcff-25c96496044d/01408051-d2d9-4888-9a14-131989edd392/start
+2026-12-07 16:49:24,141 [INFO] - c.p.PublixInterceptor - .startComponent: studyResultId 100, componentId 33
+2026-12-07 16:49:24,692 [INFO] - publix_access - GET /publix/30f21f78-7912-4288-bcff-25c96496044d/01408051-d2d9-4888-9a14-131989edd392/initData
+2026-12-07 16:49:24,699 [INFO] - c.p.PublixInterceptor - .getInitData: studyResultId 100, componentId 33
+2026-12-07 16:49:24,716 [INFO] - publix_access - POST /publix/30f21f78-7912-4288-bcff-25c96496044d/heartbeat
+2026-12-07 16:49:24,757 [INFO] - c.p.JatosBatchChannel - .open: studyResult 100
+2026-12-07 16:49:47,482 [INFO] - publix_access - GET /publix/30f21f78-7912-4288-bcff-25c96496044d/01408051-d2d9-4888-9a14-131989edd392/start
+2026-12-07 16:49:47,487 [INFO] - c.p.PublixInterceptor - .startComponent: studyResultId 100, componentId 33
+2026-12-07 16:49:47,539 [INFO] - publix_access - GET /publix/30f21f78-7912-4288-bcff-25c96496044d/end?successful=false&message=It%27s+not+allowed+to+reload+this+component+%28ID%3A+33%29.+Study+%28ID%3A+33%29+is+finished.
+2026-12-07 16:49:47,547 [INFO] - c.p.PublixInterceptor - .finishStudy: studyResultId 100, successful false
+2026-12-07 16:49:47,565 [INFO] - gui_access - GET /jatos/33 (admin)
+2026-12-07 16:49:47,712 [INFO] - gui_access - GET /jatos/33/componentsTableData?_=1796680187625 (admin)
+2026-12-07 16:49:48,484 [INFO] - gui_access - GET /jatos/33/33/run?frames=1&hSplit=1&vSplit=1 (admin)
+2026-12-07 16:49:48,503 [INFO] - publix_access - GET /publix/runx?code=4nPm4qmh2fr&frames=1&hSplit=1&vSplit=1
+2026-12-07 16:49:48,503 [INFO] - c.p.PublixInterceptor - .runx: code 4nPm4qmh2fr, frames 1, hSplit 1, vSplit 1
+2026-12-07 16:49:48,511 [INFO] - publix_access - GET /publix/4nPm4qmh2fr
+2026-12-07 16:49:48,511 [INFO] - c.p.PublixInterceptor - .run: studyCode 4nPm4qmh2fr
+2026-12-07 16:49:48,529 [INFO] - c.p.w.JatosPublix - .startStudy: studyCode 4nPm4qmh2fr, studyResultId 101, studyId 33, batchId 33, signed-in username admin, workerId 1
+2026-12-07 16:49:48,535 [INFO] - publix_access - GET /publix/4db00fce-3ce2-4502-aa18-82c414d0dda9/01408051-d2d9-4888-9a14-131989edd392/start
+2026-12-07 16:49:48,536 [INFO] - c.p.PublixInterceptor - .startComponent: studyResultId 101, componentId 33
+2026-12-07 16:49:48,605 [INFO] - publix_access - GET /publix/4db00fce-3ce2-4502-aa18-82c414d0dda9/01408051-d2d9-4888-9a14-131989edd392/initData
+2026-12-07 16:49:48,608 [INFO] - c.p.PublixInterceptor - .getInitData: studyResultId 101, componentId 33
+2026-12-07 16:49:48,618 [INFO] - publix_access - POST /publix/4db00fce-3ce2-4502-aa18-82c414d0dda9/heartbeat
+2026-12-07 16:49:48,640 [INFO] - c.p.JatosBatchChannel - .open: studyResult 101
+2026-12-07 16:50:35,540 [INFO] - c.p.StudyAssets - .viaAssetsPath: failed loading from path /Users/bunniv/Documents/Academics/Brown Postdoc/Code/meritcode/jatos_mac_aarch64_java/study_assets_root/mc-tank/stimuli/rockets.png
+2026-12-07 16:50:48,647 [INFO] - publix_access - POST /publix/4db00fce-3ce2-4502-aa18-82c414d0dda9/heartbeat
+2026-12-07 16:51:11,430 [INFO] - g.ErrorHandler - Not found: Requested page GET /.well-known/appspecific/com.chrome.devtools.json couldn't be found.
+2026-12-07 16:51:36,767 [INFO] - publix_access - PUT /publix/4db00fce-3ce2-4502-aa18-82c414d0dda9/01408051-d2d9-4888-9a14-131989edd392/resultData
+2026-12-07 16:51:36,769 [INFO] - c.p.PublixInterceptor - .submitOrAppendResultData: studyResultId 101, componentId 33
+2026-12-07 16:51:40,131 [INFO] - publix_access - GET /publix/4db00fce-3ce2-4502-aa18-82c414d0dda9/01408051-d2d9-4888-9a14-131989edd392/start
+2026-12-07 16:51:40,137 [INFO] - c.p.PublixInterceptor - .startComponent: studyResultId 101, componentId 33
+2026-12-07 16:51:40,149 [INFO] - publix_access - GET /publix/4db00fce-3ce2-4502-aa18-82c414d0dda9/end?successful=false&message=It%27s+not+allowed+to+reload+this+component+%28ID%3A+33%29.+Study+%28ID%3A+33%29+is+finished.
+2026-12-07 16:51:40,150 [INFO] - c.p.PublixInterceptor - .finishStudy: studyResultId 101, successful false
+2026-12-07 16:51:40,157 [INFO] - gui_access - GET /jatos/33 (admin)
+2026-12-07 16:51:40,295 [INFO] - gui_access - GET /jatos/33/componentsTableData?_=1796680300212 (admin)

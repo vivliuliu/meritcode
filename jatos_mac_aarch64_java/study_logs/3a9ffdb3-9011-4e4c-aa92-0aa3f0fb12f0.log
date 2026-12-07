@@ -49,3 +49,8 @@
 {"msg":"Finished study run","workerId":1,"timestamp":1796415655984}
 {"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796421541435}
 {"msg":"Finished study run","workerId":1,"timestamp":1796421586131}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796680164087}
+{"msg":"Finished study run","workerId":1,"timestamp":1796680187556}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796680188529}
+{"msg":"Replaced component result data","componentUuid":"01408051-d2d9-4888-9a14-131989edd392","workerId":1,"dataHash":"e9cd49d71bf345e91ced282aedc990c348245ea486f46558d48b3adf5dc1ba32","timestamp":1796680296809}
+{"msg":"Finished study run","workerId":1,"timestamp":1796680300151}
