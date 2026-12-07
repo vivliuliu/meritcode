@@ -41,3 +41,11 @@
 {"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796331500859}
 {"msg":"Replaced component result data","componentUuid":"01408051-d2d9-4888-9a14-131989edd392","workerId":1,"dataHash":"6e0980027349a49dcdf9308ed112d4cb204d9572ff726b700522ffcacb25e985","timestamp":1796331555501}
 {"msg":"Finished study run","workerId":1,"timestamp":1796331559536}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796414573360}
+{"msg":"Finished study run","workerId":1,"timestamp":1796414749947}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796414751429}
+{"msg":"Finished study run","workerId":1,"timestamp":1796414792980}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796415636372}
+{"msg":"Finished study run","workerId":1,"timestamp":1796415655984}
+{"msg":"Started study run with Jatos worker","batchId":33,"studyCode":"4nPm4qmh2fr","workerId":1,"timestamp":1796421541435}
+{"msg":"Finished study run","workerId":1,"timestamp":1796421586131}
